@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VitrineImob · Os imóveis das melhores imobiliárias da região</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../painel/assets/css/icons.css">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<section class="hero"><div class="wrap">
+    <h1>Diga o imóvel que você quer. <em>A gente acha</em> nas imobiliárias da região.</h1>
+    <p class="lead">Casas, apartamentos e terrenos de imobiliárias verificadas, atualizados direto do site de cada uma. Valor comparado com o m² do bairro e conversa direto com o corretor.</p>
+    <div class="abas-fin" id="abas"><button type="button" class="on" data-fin="venda">Comprar</button><button type="button" data-fin="aluguel">Alugar</button></div>
+    <form class="assistente" action="busca.html" id="assistente">
+        <span class="ico"><i class="ri-sparkling-2-fill"></i></span>
+        <input type="hidden" name="fin" value="venda">
+        <input name="q" placeholder="Ex.: casa com 3 quartos e pátio até 900 mil" autocomplete="off" required>
+        <button class="btn btn-brand" type="submit"><i class="ri-search-line"></i> Buscar</button>
+    </form>
+    <div class="sugestoes" id="sugestoes"></div>
+    <div class="hero-num" id="hero-num"></div>
+</div></section>
+
+<div class="wrap"><div class="cats" id="cats"></div></div>
+
+<section class="bloco"><div class="wrap">
+    <div class="sec-head"><div><h2>Destaques da semana</h2><p>Imóveis em destaque nas imobiliárias da rede.</p></div><a href="busca.html">Ver todos <i class="ri-arrow-right-line"></i></a></div>
+    <div class="grid-v" id="destaques"></div>
+</div></section>
+
+<section class="bloco cinza"><div class="wrap">
+    <div class="sec-head"><div><h2>Abaixo da média do bairro</h2><p>Imóveis com valor menor que o de anúncios parecidos (mesmo tipo, bairro e área).</p></div><a href="busca.html?ordem=oportunidade">Ver oportunidades <i class="ri-arrow-right-line"></i></a></div>
+    <div class="grid-v" id="oportunidades"></div>
+</div></section>
+
+<section class="bloco" id="imobiliarias"><div class="wrap">
+    <div class="sec-head"><div><h2 id="h-rede"></h2><p>Cada imobiliária tem o próprio site. O portal mostra a carteira e leva você até ela.</p></div></div>
+    <div class="grid-lojas" id="grid-lojas"></div>
+</div></section>
+
+<section class="bloco cinza"><div class="wrap">
+    <div class="sec-head"><div><h2>Como funciona</h2></div></div>
+    <div class="passos">
+        <div class="passo"><i class="ri-sparkling-2-line"></i><h3>Conte o que procura</h3><p>Escreva do seu jeito. O assistente entende tipo, quartos, bairro, faixa de valor e se é para comprar ou alugar.</p></div>
+        <div class="passo"><i class="ri-scales-3-line"></i><h3>Compare com o bairro</h3><p>Cada anúncio mostra se o valor está abaixo, na média ou acima de imóveis parecidos.</p></div>
+        <div class="passo"><i class="ri-calendar-check-line"></i><h3>Agende com o corretor</h3><p>Sua mensagem vai para a imobiliária, que responde no WhatsApp. O portal não revende seus dados.</p></div>
+    </div>
+</div></section>
+
+<section class="bloco" id="anunciar"><div class="wrap">
+    <div class="cta-loja">
+        <div>
+            <span class="selo" style="background:rgba(255,255,255,.12);color:#fff">Para imobiliárias</span>
+            <h2 style="margin-top:12px">Seu site, seu domínio, seus leads. O portal só traz mais gente.</h2>
+            <p>A carteira entra sozinha a partir do seu site. Quem chama pelo portal cai no painel da sua imobiliária, junto com os leads do site, do Instagram e do Google.</p>
+            <a class="btn btn-brand" href="../painel/index.html"><i class="ri-dashboard-line"></i> Ver o painel da imobiliária</a>
+        </div>
+        <ul>
+            <li><i class="ri-checkbox-circle-fill"></i> Site com domínio próprio, busca e agendamento de visitas</li>
+            <li><i class="ri-checkbox-circle-fill"></i> Central de Comércio com compradores, inquilinos e proprietários</li>
+            <li><i class="ri-checkbox-circle-fill"></i> WhatsApp com respostas sugeridas pela IA, por corretor</li>
+            <li><i class="ri-checkbox-circle-fill"></i> Campanhas do Meta e do Google medidas até a comissão</li>
+            <li><i class="ri-checkbox-circle-fill"></i> Valor do m² por bairro e o que os clientes procuram</li>
+        </ul>
+    </div>
+</div></section>
+
+<script src="../assets/data.js"></script>
+<script src="portal.js"></script>
+<script>
+    const $ = (id) => document.getElementById(id);
+    const sugestoes = { venda: ['casa com 3 quartos e piscina', 'apartamento no Centro até 600 mil', 'terreno em Videira', 'sobrado para a família'], aluguel: ['apartamento 2 quartos que aceita pet', 'aluguel até 2 mil com garagem', 'sala comercial no Centro', 'studio perto do Centro'] };
+    const setFin = (fin) => {
+        $('assistente').fin.value = fin;
+        $('abas').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.fin === fin));
+        $('sugestoes').innerHTML = sugestoes[fin].map((s) => `<button type="button">${esc(s)}</button>`).join('');
+        $('assistente').q.placeholder = fin === 'aluguel' ? 'Ex.: apartamento 2 quartos até 2.500 que aceita pet' : 'Ex.: casa com 3 quartos e pátio até 900 mil';
+    };
+    $('abas').onclick = (e) => { const b = e.target.closest('button'); if (b) setFin(b.dataset.fin); };
+    $('sugestoes').onclick = (e) => { if (e.target.tagName === 'BUTTON') location.href = `busca.html?fin=${$('assistente').fin.value}&q=${encodeURIComponent(e.target.textContent)}`; };
+    setFin('venda');
+
+    $('hero-num').innerHTML = [[ANUNCIOS.length, 'imóveis anunciados'], [IMOBS_REDE.length, 'imobiliárias na rede'], [CIDADES.length, 'cidades em SC'], [`${REDE.resposta_min} min`, 'para o corretor responder, em média']]
+        .map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
+
+    $('cats').innerHTML = [['Casa', 'ri-home-4-line'], ['Apartamento', 'ri-building-line'], ['Terreno', 'ri-landscape-line'], ['Aluguel', 'ri-key-2-line'], ['Oportunidades', 'ri-price-tag-3-line']].map(([c, i]) => {
+        const n = c === 'Oportunidades' ? ANUNCIOS.filter((a) => a.preco < a.media * 0.98).length : c === 'Aluguel' ? ANUNCIOS.filter((a) => a.finalidade === 'aluguel').length : ANUNCIOS.filter((a) => a.tipo === c).length;
+        const href = c === 'Oportunidades' ? 'busca.html?ordem=oportunidade' : c === 'Aluguel' ? 'busca.html?fin=aluguel' : `busca.html?tipo=${encodeURIComponent(c)}`;
+        return `<a href="${href}"><i class="${i}"></i><span>${c}<small>${n} anúncios</small></span></a>`;
+    }).join('');
+
+    const disponiveis = ANUNCIOS.filter((a) => !['vendido', 'alugado'].includes(a.status));
+    $('destaques').innerHTML = disponiveis.filter((a) => a.destaque).slice(0, 8).map(cardAnuncio).join('');
+    $('oportunidades').innerHTML = [...disponiveis].sort((a, b) => a.preco / a.media - b.preco / b.media).slice(0, 4).map(cardAnuncio).join('');
+
+    $('h-rede').textContent = `Imobiliárias no ${PORTAL.nome}`;
+    $('grid-lojas').innerHTML = IMOBS_REDE.map((l) => `<a class="card-loja" href="loja.html?id=${l.id}">
+        <div class="avatar-loja">${iniciais(l.nome)}</div>
+        <b>${esc(l.nome)}</b>
+        <span style="color:var(--muted);font-size:14px">${esc(l.cidade)} - ${l.uf} · ${ANUNCIOS.filter((a) => a.loja === l.id).length} imóveis</span>
+        <span><span class="estrelas"><i class="ri-star-fill"></i> ${l.nota.toLocaleString('pt-BR')}</span> <small style="color:var(--muted)">(${l.avaliacoes})</small> ${l.verificada ? '<span class="selo verif"><i class="ri-shield-check-fill"></i> Verificada</span>' : ''}</span>
+    </a>`).join('');
+</script>
+</body>
+</html>

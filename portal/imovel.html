@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Anúncio · VitrineImob</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../painel/assets/css/icons.css">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="../assets/data.js"></script>
+<script src="portal.js"></script>
+<script>
+    const a = anuncio(params().uid) ?? ANUNCIOS[0];
+    const loja = imobRede(a.loja);
+    const habitat = a.loja === 'habitat';
+    const aluguel = a.finalidade === 'aluguel';
+    document.title = `${fmt.titulo(a)} no ${a.bairro} · ${loja.nome} · ${PORTAL.nome}`;
+    const d = a.preco / a.media - 1;
+    // Posição no termômetro: -10% a +10% da média.
+    const pos = Math.min(96, Math.max(4, 50 + d * 500));
+    const parcela = Math.round(a.preco * 0.7 / 360 + a.preco * 0.7 * 0.0085);
+    const parecidos = ANUNCIOS.filter((x) => x.loja !== a.loja && x.finalidade === a.finalidade && x.tipo === a.tipo).sort((x, y) => Math.abs(x.preco - a.preco) - Math.abs(y.preco - a.preco)).slice(0, 4);
+    const ficha = [['Área', fmt.m2(a.area)], a.terreno ? ['Terreno', fmt.m2(a.terreno)] : null, ['Quartos', a.quartos || '—'], ['Suítes', a.suites || '—'], ['Banheiros', a.banheiros || '—'], ['Vagas', a.vagas || '—'],
+        a.condominio ? ['Condomínio', fmt.preco(a.condominio)] : null, a.iptu ? ['IPTU/ano', fmt.preco(a.iptu)] : null, ['Código', a.codigo]].filter(Boolean);
+    document.getElementById('app').innerHTML = `
+    <div class="migalha"><a href="index.html">Início</a> › <a href="busca.html?fin=${a.finalidade}">${aluguel ? 'Alugar' : 'Comprar'}</a> › <a href="busca.html?fin=${a.finalidade}&tipo=${encodeURIComponent(a.tipo)}">${esc(a.tipo)}</a> › ${esc(fmt.titulo(a))}</div>
+    <div class="anuncio">
+        <div>
+            <div class="galeria">
+                <div class="principal"><img id="foto" src="${esc(src(a.fotos[0]) ?? FOTO_VAZIA)}" alt="${esc(fmt.titulo(a))}"></div>
+                <div class="mini">${a.fotos.map((f, i) => `<img src="${esc(src(f))}" data-i="${i}" class="${i ? '' : 'on'}" alt="Foto ${i + 1}">`).join('')}</div>
+            </div>
+            <div class="caixa" style="margin-top:18px">
+                <h3 style="margin-bottom:10px">Sobre o imóvel</h3>
+                <p style="margin-top:0;color:var(--muted)">${esc(a.descricao)}</p>
+                ${a.caracteristicas.length ? `<h3 style="margin:16px 0 10px">Características</h3><ul class="opcionais">${a.caracteristicas.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
+            </div>
+        </div>
+        <div>
+            <div class="caixa">
+                <div style="color:var(--muted);font-size:14px">${aluguel ? 'Para alugar' : 'À venda'} · ${esc(a.bairro)}, ${esc(a.cidade)} - ${a.uf}</div>
+                <h1>${esc(fmt.titulo(a))}</h1>
+                <div style="color:var(--muted)">${fmt.resumo(a)}</div>
+                <div class="preco-g">${fmt.valor(a)}</div>
+                <div style="color:var(--muted);font-size:14px">${aluguel ? `${a.condominio ? `+ ${fmt.preco(a.condominio)} de condomínio` : 'Sem condomínio'}` : `${fmt.preco(Math.round(a.preco / a.area))}/m² · financiado, parcelas a partir de <b>${fmt.preco(parcela)}</b>`}</div>
+                <div class="termometro">
+                    <div style="display:flex;justify-content:space-between;align-items:center">${seloPreco(a)}<small style="color:var(--muted)">Média de parecidos: <b>${fmt.preco(a.media)}</b></small></div>
+                    <div class="barra"><span class="marca" style="left:${pos}%"></span></div>
+                    <div class="legenda"><span>Abaixo</span><span>Na média</span><span>Acima</span></div>
+                </div>
+                <div class="ficha">${ficha.map(([k, v]) => `<div>${k}<b>${esc(v)}</b></div>`).join('')}</div>
+            </div>
+            <div class="caixa">
+                <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">
+                    <div class="avatar-loja">${iniciais(loja.nome)}</div>
+                    <div><b>${esc(loja.nome)}</b> ${loja.verificada ? '<span class="selo verif"><i class="ri-shield-check-fill"></i> Verificada</span>' : ''}
+                        <div style="font-size:14px;color:var(--muted)"><span class="estrelas"><i class="ri-star-fill"></i> ${loja.nota.toLocaleString('pt-BR')}</span> · ${loja.avaliacoes} avaliações · ${esc(loja.cidade)}</div></div>
+                </div>
+                <form class="form-lead" id="form-lead">
+                    <div class="field"><input name="nome" required placeholder="Seu nome"></div>
+                    <div class="field"><input name="telefone" required placeholder="WhatsApp (49) 99999-9999" inputmode="tel" data-mask="tel"></div>
+                    <div class="field"><textarea name="mensagem" rows="3">Olá! Vi o imóvel ${esc(a.codigo)} (${esc(fmt.nome(a))}) no ${esc(PORTAL.nome)}. Posso agendar uma visita?</textarea></div>
+                    ${aluguel ? '' : '<label style="display:flex;gap:8px;font-size:14px;margin-bottom:12px"><input type="checkbox" name="financia" style="width:auto"> Quero financiar</label>'}
+                    <button class="btn btn-wa btn-block" type="submit"><i class="ri-whatsapp-line"></i> Falar com o corretor</button>
+                    <p class="nota-lgpd"><i class="ri-lock-line"></i> Sua mensagem vai direto para a ${esc(loja.nome)}. O ${esc(PORTAL.nome)} não guarda nem revende seus dados.</p>
+                </form>
+                <div style="display:flex;gap:8px;margin-top:12px">
+                    <a class="btn btn-ghost btn-sm" style="flex:1" href="loja.html?id=${loja.id}"><i class="ri-building-2-line"></i> Carteira da imobiliária</a>
+                    <a class="btn btn-ghost btn-sm" style="flex:1" href="${habitat ? `../loja/imovel.html?id=${a.id}` : '#'}" id="ver-site"><i class="ri-global-line"></i> Site da imobiliária</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    ${parecidos.length ? `<section style="padding-bottom:50px"><div class="sec-head"><div><h2>Parecidos na região</h2><p>${esc(a.tipo)} ${aluguel ? 'para alugar' : 'à venda'} na mesma faixa de valor, em outras imobiliárias.</p></div></div>
+        <div class="grid-v">${parecidos.map(cardAnuncio).join('')}</div></section>` : '<div style="height:40px"></div>'}`;
+    document.querySelector('.mini').onclick = (e) => {
+        if (e.target.tagName !== 'IMG') return;
+        document.querySelectorAll('.mini img').forEach((i) => i.classList.toggle('on', i === e.target));
+        document.getElementById('foto').src = e.target.src;
+    };
+    if (!habitat) document.getElementById('ver-site').onclick = (e) => { e.preventDefault(); toast('No protótipo, só o site da Habitat Imóveis foi montado.'); };
+    // O lead vai para o painel do site da imobiliária. O portal não guarda o contato.
+    document.getElementById('form-lead').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        if (habitat) {
+            const lead = Store.novoLead({ nome: f.get('nome'), telefone: f.get('telefone'), mensagem: f.get('mensagem'), imovel: a.id, financia: !!f.get('financia'), origem: 'portal', temperatura: 'quente' });
+            toast(`<b>Mensagem enviada para a ${esc(loja.nome)}.</b> O lead caiu no painel do site da imobiliária, na Central de Comércio, com a origem ${esc(PORTAL.nome)}. <a href="../painel/lead.html?id=${lead.id}">Ver no painel</a>`, true, 7000);
+        } else {
+            toast(`Mensagem enviada para a ${loja.nome}. O lead vai para o painel do site dela. No protótipo, só o painel da Habitat existe.`, false, 5000);
+        }
+        e.target.querySelector('button').disabled = true;
+        e.target.querySelector('button').innerHTML = '<i class="ri-check-line"></i> Mensagem enviada';
+    });
+</script>
+</body>
+</html>

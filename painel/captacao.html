@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-layout="vertical" data-bs-theme="light" data-sidebar-color="light" data-content-width="default" dir="ltr" data-sidebar="default" data-theme-colors="default">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Captação · Arkanno CMS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="assets/img/arkanno-simbolo.svg">
+    <link rel="stylesheet" href="assets/css/bootstrap.css"><link rel="stylesheet" href="assets/css/icons.css"><link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/arkanno.css"><link rel="stylesheet" href="assets/panel.css">
+</head>
+<body>
+<script src="../assets/data.js"></script>
+<script src="../assets/charts.js"></script>
+<script src="assets/panel.js"></script>
+<script>
+    const el = painel({ ativo: 'captacao', titulo: 'Captação', subtitulo: 'Proprietários que querem anunciar com a imobiliária: do primeiro contato à exclusividade assinada.',
+        acoes: '<a href="../loja/index.html#anuncie" target="_blank" class="btn btn-light btn-sm"><i class="ri-external-link-line"></i> Formulário no site</a>' });
+
+    const FASES = [
+        { key: 'avaliar', nome: 'Novo contato', cor: 'danger', icon: 'ri-user-add-line' },
+        { key: 'avaliacao', nome: 'Avaliação marcada', cor: 'info', icon: 'ri-calendar-check-line' },
+        { key: 'contrato', nome: 'Aguardando exclusividade', cor: 'warning', icon: 'ri-file-text-line' },
+        { key: 'captado', nome: 'Captado', cor: 'success', icon: 'ri-key-2-line' },
+    ];
+    const fase = (k) => FASES.find((f) => f.key === k) ?? FASES[0];
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+        const lista = Store.captacoes();
+        const exclusivos = Store.imoveis().filter((v) => v.captacao?.exclusivo && !['vendido', 'alugado'].includes(v.status)).length;
+        const carteira = Store.imoveis().filter((v) => !['vendido', 'alugado'].includes(v.status)).length;
+        const potencial = lista.filter((c) => c.status !== 'captado' && c.finalidade === 'venda').reduce((s, c) => s + c.valor * 0.06, 0);
+
+        el.innerHTML = `
+        <div class="row g-4 mb-4">
+            ${[['Contatos de proprietários', lista.length, 'no mês, vindos do site, anúncios e indicação', 'ri-user-add-line'],
+               ['Para avaliar agora', lista.filter((c) => c.status === 'avaliar').length, 'responda em até 1 hora: o proprietário liga para outras imobiliárias', 'ri-time-line'],
+               ['Carteira exclusiva', `${exclusivos} de ${carteira}`, `${Math.round(exclusivos / carteira * 100)}% dos imóveis com exclusividade`, 'ri-shield-check-line'],
+               ['Comissão em negociação', fmt.preco(Math.round(potencial)), 'se as captações de venda fecharem a 6%', 'ri-hand-coin-line']]
+               .map(([t, n, d, i]) => `<div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="d-flex justify-content-between"><span class="text-muted fs-14">${t}</span><i class="${i} fs-20 text-primary"></i></div><div class="fs-24 fw-semibold mt-1">${n}</div><div class="fs-13 text-muted">${d}</div></div></div></div>`).join('')}
+        </div>
+
+        <div class="row g-4">
+            <div class="col-xl-8">
+                ${FASES.map((f) => { const itens = lista.filter((c) => c.status === f.key); return `
+                <div class="card mb-4"><div class="card-header d-flex justify-content-between align-items-center"><h5 class="card-title mb-0"><i class="${f.icon} text-${f.cor}"></i> ${f.nome}</h5><span class="badge bg-${f.cor}-subtle text-${f.cor}">${itens.length}</span></div>
+                <div class="list-group list-group-flush">${itens.map((c) => `
+                    <div class="list-group-item p-3"><div class="d-flex flex-wrap gap-3 justify-content-between">
+                        <div style="min-width:240px;flex:1"><div class="fw-semibold">${esc(c.nome)} <span class="fs-12 text-muted fw-normal">· ${fmt.ha(c.criado)} · ${esc(origem(c.origem).nome)}</span></div>
+                            <div class="fs-14">${esc(c.tipo)} no ${esc(c.bairro)} · ${FINALIDADES[c.finalidade]} · pede ${fmt.preco(c.valor)}${c.finalidade === 'aluguel' ? '/mês' : ''}</div>
+                            ${c.obs ? `<div class="fs-13 text-muted mt-1">${esc(c.obs)}</div>` : ''}
+                            ${c.imovel ? `<a class="fs-13" href="imovel.html?id=${c.imovel}">Ver o imóvel cadastrado</a>` : ''}</div>
+                        <div class="d-flex flex-wrap gap-2 align-items-start">
+                            <a class="btn btn-sm btn-light" href="https://wa.me/55${c.telefone.replace(/\D/g, '')}" target="_blank"><i class="ri-whatsapp-line"></i> ${esc(c.telefone)}</a>
+                            ${c.status === 'avaliar' ? `<button class="btn btn-sm btn-primary" data-acao="agendar" data-id="${c.id}"><i class="ri-calendar-line"></i> Agendar avaliação</button>` : ''}
+                            ${c.status === 'avaliacao' ? `<button class="btn btn-sm btn-primary" data-acao="avaliado" data-id="${c.id}"><i class="ri-check-line"></i> Avaliação feita</button>` : ''}
+                            ${c.status === 'contrato' ? `<button class="btn btn-sm btn-success" data-acao="assinar" data-id="${c.id}"><i class="ri-quill-pen-line"></i> Exclusividade assinada</button>` : ''}
+                        </div></div></div>`).join('') || '<div class="list-group-item text-muted fs-13 p-3">Ninguém nesta fase.</div>'}</div></div>`; }).join('')}
+            </div>
+            <div class="col-xl-4"><div class="sticky-col">
+                <div class="card mb-4" style="border:1px solid #d9e6fb;background:linear-gradient(180deg,#f5f9ff,#fff)"><div class="card-body">
+                    <div class="fw-semibold text-primary mb-2"><i class="ri-sparkling-2-fill"></i> O que a IA vê na sua carteira</div>
+                    <ul class="fs-14 ps-3 mb-0">
+                        <li class="mb-2">Faltam <b>apartamentos de 2 quartos no Centro para aluguel</b>: 41 buscas no ${esc(PORTAL.nome)} esta semana e só 1 anúncio seu.</li>
+                        <li class="mb-2">A campanha <b>Captação · anuncie seu imóvel</b> trouxe 2 dos 4 proprietários do mês, a R$ 37 por contato.</li>
+                        <li>Proprietários respondidos em menos de 1 hora assinam exclusividade <b>2,4 vezes</b> mais.</li>
+                    </ul>
+                    <a href="mercado.html" class="btn btn-sm btn-light-primary mt-3">Ver o que captar</a>
+                </div></div>
+                <div class="card"><div class="card-body fs-13 text-muted">
+                    <div class="fw-semibold text-body mb-1">De onde vêm os proprietários</div>
+                    O formulário "Anuncie seu imóvel" do site, a campanha de captação no Meta e as indicações caem aqui sozinhos, com origem rastreada como os leads de compra.
+                </div></div>
+            </div></div>
+        </div>`;
+    }
+
+    el.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-acao]');
+        if (!b) return;
+        const c = Store.captacoes().find((x) => x.id === Number(b.dataset.id));
+        if (b.dataset.acao === 'agendar') {
+            const quando = new Date(); quando.setDate(quando.getDate() + 1); quando.setHours(10, 0, 0, 0);
+            Store.agendar({ captacao: c.id, tipo: 'Avaliação', corretor: 1, quando: quando.toISOString() });
+            Store.atualizarCaptacao(c.id, { status: 'avaliacao' });
+            avisar(`Avaliação marcada para amanhã às 10h com ${corretor(1).curto}. ${c.nome.split(' ')[0]} recebe a confirmação no WhatsApp.`);
+        }
+        if (b.dataset.acao === 'avaliado') {
+            Store.atualizarCaptacao(c.id, { status: 'contrato', obs: `Avaliado em ${fmt.preco(Math.round(c.valor * 0.95 / 1000) * 1000)}. Contrato de exclusividade enviado para assinatura digital.` });
+            avisar('Contrato de exclusividade enviado para assinatura digital.');
+        }
+        if (b.dataset.acao === 'assinar') {
+            const quartos = { Terreno: 0, 'Sala comercial': 0 }[c.tipo] ?? 3;
+            const novo = Store.salvarImovel({ tipo: c.tipo, finalidade: c.finalidade, bairro: c.bairro, cidade: 'Videira', quartos, suites: quartos ? 1 : 0, banheiros: quartos ? 2 : 0, vagas: quartos ? 2 : 0,
+                area: c.tipo === 'Terreno' ? 520 : 180, terreno: '', preco: c.valor, condominio: '', iptu: '', caracteristicas: [], descricao: '', fotos: [], destaque: false, status: 'disponivel', publicado: false,
+                captacao: { proprietario: c.nome, exclusivo: true, chaves: 'Na imobiliária', comissao: c.finalidade === 'aluguel' ? 10 : 6 } });
+            Store.atualizarCaptacao(c.id, { status: 'captado', imovel: novo.id });
+            avisar(`Captado! O imóvel ${novo.codigo} foi criado como rascunho: falta enviar as fotos.`);
+        }
+        render();
+    });
+    render();
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Buscar imóveis · VitrineImob</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../painel/assets/css/icons.css">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<div class="wrap busca-layout">
+    <aside class="filtros">
+        <h3><i class="ri-equalizer-line"></i> Filtros</h3>
+        <form id="filtros">
+            <label>Quero</label><select name="fin"><option value="">Comprar ou alugar</option><option value="venda">Comprar</option><option value="aluguel">Alugar</option></select>
+            <label>Tipo</label><select name="tipo"><option value="">Todos</option></select>
+            <label>Quartos</label><select name="quartos"><option value="">Qualquer</option><option value="1">1 ou mais</option><option value="2">2 ou mais</option><option value="3">3 ou mais</option><option value="4">4 ou mais</option></select>
+            <label>Valor até</label><select name="max"><option value="">Qualquer</option></select>
+            <label>Cidade</label><select name="cidade"><option value="">Todas</option></select>
+            <label>Bairro</label><select name="bairro"><option value="">Todos</option></select>
+            <button class="btn btn-ghost btn-block btn-sm" type="button" id="limpar" style="margin-top:18px">Limpar filtros</button>
+        </form>
+    </aside>
+    <main>
+        <div id="ia"></div>
+        <div class="res-head">
+            <b id="total"></b>
+            <select id="ordem" aria-label="Ordenar">
+                <option value="relevancia">Mais relevantes</option>
+                <option value="oportunidade">Melhor valor contra o bairro</option>
+                <option value="menor">Menor valor</option>
+                <option value="maior">Maior valor</option>
+                <option value="area">Maior área</option>
+            </select>
+        </div>
+        <div class="grid-v" id="lista"></div>
+    </main>
+</div>
+<script src="../assets/data.js"></script>
+<script src="portal.js"></script>
+<script>
+    const $ = (id) => document.getElementById(id);
+    const form = $('filtros');
+    const opt = (sel, vals) => { form[sel].querySelectorAll('option:not(:first-child)').forEach((o) => o.remove()); vals.forEach(([v, t]) => form[sel].insertAdjacentHTML('beforeend', `<option value="${esc(v)}">${esc(t)}</option>`)); };
+    opt('tipo', TIPOS.map((c) => [c, c]));
+    opt('cidade', CIDADES.map((c) => [c, c]));
+    // As faixas de valor e os bairros mudam com a finalidade e a cidade.
+    const faixas = () => (form.fin.value === 'aluguel' ? [1000, 1500, 2000, 3000, 5000].map((v) => [v, `${fmt.preco(v)}/mês`]) : [300, 500, 700, 900, 1200, 2000].map((v) => [v * 1000, fmt.mil(v * 1000)]));
+    const bairros = () => [...new Set(ANUNCIOS.filter((a) => !form.cidade.value || a.cidade === form.cidade.value).map((a) => a.bairro))].sort().map((b) => [b, b]);
+
+    // Filtros vindos do texto livre (assistente) ou do endereço.
+    const p = params();
+    const { f, chips } = interpretar(p.q);
+    ['fin', 'tipo', 'cidade', 'bairro', 'quartos', 'max', 'loja'].forEach((k) => { if (p[k] && f[k] == null) f[k] = ['max', 'quartos'].includes(k) ? Number(p[k]) : p[k]; });
+    if (p.ordem) $('ordem').value = p.ordem;
+    form.fin.value = f.fin ?? '';
+    form.cidade.value = f.cidade ?? '';
+    opt('max', faixas()); opt('bairro', bairros());
+    ['tipo', 'quartos', 'bairro'].forEach((k) => { if (f[k] != null) form[k].value = f[k]; });
+    if (f.max) { if (![...form.max.options].some((o) => Number(o.value) === f.max)) form.max.insertAdjacentHTML('beforeend', `<option value="${f.max}">${f.fin === 'aluguel' ? fmt.preco(f.max) + '/mês' : fmt.mil(f.max)}</option>`); form.max.value = f.max; }
+
+    function render() {
+        const atual = { ...f };
+        ['fin', 'tipo', 'cidade', 'bairro'].forEach((k) => { atual[k] = form[k].value || undefined; });
+        atual.quartos = Number(form.quartos.value) || undefined;
+        atual.max = Number(form.max.value) || undefined;
+        let lista = filtrar(atual).filter((a) => !['vendido', 'alugado'].includes(a.status));
+        const sorts = {
+            relevancia: (a, b) => b.destaque - a.destaque || a.preco / a.media - b.preco / b.media,
+            oportunidade: (a, b) => a.preco / a.media - b.preco / b.media,
+            menor: (a, b) => a.preco - b.preco, maior: (a, b) => b.preco - a.preco, area: (a, b) => b.area - a.area,
+        };
+        lista.sort(sorts[$('ordem').value]);
+        const lojas = new Set(lista.map((a) => a.loja)).size;
+        $('total').textContent = `${lista.length} ${lista.length === 1 ? 'imóvel' : 'imóveis'} em ${lojas} ${lojas === 1 ? 'imobiliária' : 'imobiliárias'}`;
+        if (p.q) {
+            const desc = descreverFiltros(atual, chips);
+            const melhor = [...lista].sort(sorts.oportunidade)[0];
+            const dica = melhor && melhor.preco < melhor.media
+                ? ` O melhor valor contra o bairro é o <a href="imovel.html?uid=${encodeURIComponent(melhor.uid)}" style="color:var(--brand);font-weight:600">${esc(fmt.titulo(melhor))} no ${esc(melhor.bairro)}, da ${esc(melhor.lojaNome)}</a>, ${fmt.pct(1 - melhor.preco / melhor.media)} abaixo da média.`
+                : '';
+            $('ia').innerHTML = `<div class="ia-resposta"><i class="ri-sparkling-2-fill"></i><div>
+                <p>${lista.length ? `Achei <b>${lista.length} ${lista.length === 1 ? 'imóvel' : 'imóveis'}</b> para “${esc(p.q)}”.${dica}` : `Não achei imóveis para “${esc(p.q)}” agora. Tente aumentar o valor ou tirar um filtro. Se quiser, as imobiliárias da rede avisam quando entrar um imóvel assim.`}</p>
+                ${desc.length ? `<div class="chips">${desc.map((d) => `<span class="chip">${esc(d)}</span>`).join('')}</div>` : ''}
+            </div></div>`;
+        }
+        $('lista').innerHTML = lista.length ? lista.map(cardAnuncio).join('') : '<div class="vazio"><i class="ri-search-eye-line" style="font-size:40px"></i><p>Nenhum imóvel com esses filtros.</p></div>';
+    }
+    form.addEventListener('change', (e) => {
+        if (e.target.name === 'fin') { delete f.max; opt('max', faixas()); }
+        if (e.target.name === 'cidade') { delete f.bairro; opt('bairro', bairros()); }
+        render();
+    });
+    $('ordem').addEventListener('change', render);
+    $('limpar').onclick = () => { form.reset(); Object.keys(f).forEach((k) => delete f[k]); opt('max', faixas()); opt('bairro', bairros()); history.replaceState(null, '', 'busca.html'); delete p.q; $('ia').innerHTML = ''; render(); };
+    render();
+</script>
+</body>
+</html>

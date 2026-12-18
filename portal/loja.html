@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Imobiliária · VitrineImob</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../painel/assets/css/icons.css">
+    <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<div class="capa-loja"><div class="wrap" id="capa"></div></div>
+<section class="bloco"><div class="wrap">
+    <div class="sec-head"><div><h2 id="titulo"></h2><p>Carteira atualizada direto do site da imobiliária.</p></div></div>
+    <div class="grid-v" id="lista"></div>
+</div></section>
+<script src="../assets/data.js"></script>
+<script src="portal.js"></script>
+<script>
+    const loja = imobRede(params().id) ?? IMOBS_REDE[0];
+    const habitat = loja.id === 'habitat';
+    const imoveis = ANUNCIOS.filter((a) => a.loja === loja.id && !['vendido', 'alugado'].includes(a.status));
+    document.title = `${loja.nome} · ${PORTAL.nome}`;
+    document.getElementById('capa').innerHTML = `
+        <div class="avatar-loja">${iniciais(loja.nome)}</div>
+        <div style="flex:1">
+            <h1>${esc(loja.nome)}</h1>
+            <p>${esc(loja.cidade)} - ${loja.uf} · <span class="estrelas"><i class="ri-star-fill"></i> ${loja.nota.toLocaleString('pt-BR')}</span> · ${loja.avaliacoes} avaliações ${loja.verificada ? '· <i class="ri-shield-check-fill"></i> Imobiliária verificada' : ''}</p>
+        </div>
+        <a class="btn btn-brand" href="${habitat ? '../loja/index.html' : '#'}" id="site"><i class="ri-global-line"></i> ${habitat ? esc(IMOB.dominio) : 'Site da imobiliária'}</a>`;
+    const venda = imoveis.filter((a) => a.finalidade === 'venda').length;
+    document.getElementById('titulo').textContent = `${imoveis.length} imóveis: ${venda} à venda e ${imoveis.length - venda} para alugar`;
+    document.getElementById('lista').innerHTML = imoveis.map(cardAnuncio).join('');
+    if (!habitat) document.getElementById('site').onclick = (e) => { e.preventDefault(); toast('No protótipo, só o site da Habitat Imóveis foi montado.'); };
+</script>
+</body>
+</html>

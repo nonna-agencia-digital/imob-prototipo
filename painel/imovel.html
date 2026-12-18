@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-layout="vertical" data-bs-theme="light" data-sidebar-color="light" data-content-width="default" dir="ltr" data-sidebar="default" data-theme-colors="default">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Imóvel · Arkanno CMS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="assets/img/arkanno-simbolo.svg">
+    <link rel="stylesheet" href="assets/css/bootstrap.css"><link rel="stylesheet" href="assets/css/icons.css"><link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/arkanno.css"><link rel="stylesheet" href="assets/panel.css">
+</head>
+<body>
+<script src="../assets/data.js"></script>
+<script src="../assets/charts.js"></script>
+<script src="assets/panel.js"></script>
+<script>
+    const original = params().id ? Store.imovel(params().id) : null;
+    const v = original ? structuredClone(original) : { tipo: 'Apartamento', finalidade: 'venda', bairro: '', cidade: 'Videira', quartos: 2, suites: 1, banheiros: 2, vagas: 1, area: '', terreno: '', preco: '', condominio: '', iptu: '',
+        caracteristicas: [], descricao: '', fotos: [], destaque: false, status: 'disponivel', publicado: true, captacao: { proprietario: '', exclusivo: false, chaves: 'Na imobiliária', comissao: 6 } };
+    v.captacao ??= { proprietario: '', exclusivo: false, chaves: 'Na imobiliária', comissao: 6 };
+    const el = painel({
+        ativo: original ? 'imoveis' : 'novo',
+        titulo: original ? `${esc(fmt.titulo(original))} <span class="text-muted fw-normal fs-15">${esc(original.codigo)} · ${esc(original.bairro)}</span>` : 'Novo imóvel',
+        subtitulo: original ? `Captado em ${fmt.data(original.criado)}` : 'Preencha a ficha e envie as fotos. Ao salvar publicado, o imóvel aparece no site e no portal na hora.',
+        acoes: `<a href="imoveis.html" class="btn btn-light btn-sm"><i class="ri-arrow-left-line"></i> Imóveis</a>${original ? `<a href="../loja/imovel.html?id=${original.id}" target="_blank" class="btn btn-light btn-sm"><i class="ri-external-link-line"></i> Ver no site</a>` : ''}`,
+    });
+
+    // Valor médio do m² por bairro (venda). No sistema real, vem dos anúncios da rede no portal e das vendas registradas.
+    const M2_BAIRRO = { Centro: 7800, Matriz: 7200, Alvorada: 5200, Panorama: 5600, 'Bela Vista': 6100, 'Jardim América': 5900, 'Linha Cerro Azul': 1800 };
+    const opt = (lista, atual) => lista.map((x) => `<option ${String(x) === String(atual) ? 'selected' : ''}>${esc(x)}</option>`).join('');
+    const milhar = (n) => (n === '' || n == null ? '' : Number(n).toLocaleString('pt-BR'));
+    const campo = (rotulo, html, col = 'col-md-6', ajuda = '') => `<div class="${col}"><label class="form-label fw-medium">${rotulo}</label>${html}${ajuda ? `<div class="form-text">${ajuda}</div>` : ''}</div>`;
+    const dinheiro = (nome, val, obrig = false, sufixo = '') => `<div class="input-group"><span class="input-group-text">R$</span><input name="${nome}" class="form-control" inputmode="numeric" ${obrig ? 'required' : ''} value="${milhar(val)}" data-num>${sufixo ? `<span class="input-group-text">${sufixo}</span>` : ''}</div>`;
+    const contatos = original ? Store.leads().filter((c) => c.imovel === original.id) : [];
+
+    el.innerHTML = `
+    <form id="form" novalidate>
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="card mb-4" style="border:1px solid #d9e6fb;background:linear-gradient(180deg,#f5f9ff,#fff)"><div class="card-body d-flex flex-wrap gap-3 align-items-center">
+                <div class="flex-grow-1"><div class="fw-semibold text-primary"><i class="ri-sparkling-2-fill"></i> Avaliação rápida pela IA</div><div class="fs-13 text-muted">Com tipo, bairro e área preenchidos, a IA compara com o m² do bairro na rede ${esc(PORTAL.nome)} e sugere o valor de anúncio.</div></div>
+                <button type="button" class="btn btn-primary" id="b-avaliar"><i class="ri-scales-3-line"></i> Avaliar agora</button>
+                <div class="w-100 fs-13" id="aval-res"></div></div></div>
+
+            <div class="card mb-4"><div class="card-header"><h5 class="card-title mb-0">Dados do imóvel</h5></div><div class="card-body"><div class="row g-3">
+                ${campo('Tipo *', `<select name="tipo" class="form-select" required>${opt(TIPOS, v.tipo)}</select>`, 'col-md-4')}
+                ${campo('Finalidade *', `<select name="finalidade" class="form-select" required>${Object.entries(FINALIDADES).map(([k, t]) => `<option value="${k}" ${v.finalidade === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`, 'col-md-4')}
+                ${campo('Bairro *', `<select name="bairro" class="form-select" required><option value="">Escolha</option>${opt(BAIRROS, v.bairro)}</select>`, 'col-md-4', `${esc(v.cidade ?? 'Videira')}. O endereço exato só aparece para quem agenda visita.`)}
+                ${campo('Quartos', `<select name="quartos" class="form-select">${opt([0, 1, 2, 3, 4, 5], v.quartos)}</select>`, 'col-md-3 col-6')}
+                ${campo('Suítes', `<select name="suites" class="form-select">${opt([0, 1, 2, 3, 4], v.suites)}</select>`, 'col-md-3 col-6')}
+                ${campo('Banheiros', `<select name="banheiros" class="form-select">${opt([0, 1, 2, 3, 4, 5], v.banheiros)}</select>`, 'col-md-3 col-6')}
+                ${campo('Vagas', `<select name="vagas" class="form-select">${opt([0, 1, 2, 3, 4], v.vagas)}</select>`, 'col-md-3 col-6')}
+                ${campo('Área útil *', `<div class="input-group"><input name="area" class="form-control" inputmode="numeric" required value="${milhar(v.area)}" data-num><span class="input-group-text">m²</span></div>`, 'col-md-3 col-6')}
+                ${campo('Terreno', `<div class="input-group"><input name="terreno" class="form-control" inputmode="numeric" value="${milhar(v.terreno)}" data-num><span class="input-group-text">m²</span></div>`, 'col-md-3 col-6')}
+                ${campo('Valor *', dinheiro('preco', v.preco, true), 'col-md-6', '<span id="m2-info"></span>')}
+                ${campo('Condomínio', dinheiro('condominio', v.condominio, false, '/mês'), 'col-md-6')}
+                ${campo('IPTU', dinheiro('iptu', v.iptu, false, '/ano'), 'col-md-6')}
+            </div></div></div>
+
+            <div class="card mb-4"><div class="card-header d-flex justify-content-between align-items-center"><h5 class="card-title mb-0">Fotos</h5><span class="fs-13 text-muted" id="foto-info"></span></div><div class="card-body">
+                <label class="dropzone d-block" id="drop"><i class="ri-image-add-line fs-1 d-block"></i><b>Arraste as fotos aqui</b> ou clique para escolher<div class="fs-13 mt-1">A primeira é a capa. Arraste para mudar a ordem. As fotos são reduzidas e convertidas sozinhas.</div>
+                    <input type="file" id="arquivos" accept="image/*" multiple hidden></label>
+                <div class="photos" id="fotos"></div>
+            </div></div>
+
+            <div class="card mb-4"><div class="card-header d-flex justify-content-between align-items-center"><h5 class="card-title mb-0">Características</h5><span class="fs-13 text-muted" id="opc-n"></span></div><div class="card-body">
+                <div class="opc-grid">${CARACTERISTICAS.map((o, i) => `<div class="form-check"><input class="form-check-input" type="checkbox" id="o${i}" value="${esc(o)}" ${v.caracteristicas.includes(o) ? 'checked' : ''} data-opc><label class="form-check-label" for="o${i}">${esc(o)}</label></div>`).join('')}</div>
+            </div></div>
+
+            <div class="card"><div class="card-header d-flex justify-content-between align-items-center"><h5 class="card-title mb-0">Descrição</h5>
+                <button type="button" class="btn btn-sm btn-light-primary" id="sugerir"><i class="ri-sparkling-2-line"></i> Sugerir texto com IA</button></div>
+                <div class="card-body"><textarea name="descricao" class="form-control" rows="5" placeholder="Posição solar, vista, acabamento, o que tem por perto...">${esc(v.descricao)}</textarea>
+                <div class="form-text">A IA escreve a partir da ficha e das características; você revisa antes de salvar.</div></div></div>
+        </div>
+
+        <div class="col-xl-4"><div class="sticky-col">
+            <div class="card mb-4"><div class="card-header"><h5 class="card-title mb-0">Publicação</h5></div><div class="card-body">
+                <label class="form-label fw-medium">Situação</label>
+                <select name="status" class="form-select mb-3">${Object.entries(STATUS).map(([k, t]) => `<option value="${k}" ${v.status === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="publicado" id="publicado" ${v.publicado ? 'checked' : ''}><label class="form-check-label" for="publicado">Publicado no site e no ${esc(PORTAL.nome)}</label></div>
+                <div class="form-check form-switch mb-4"><input class="form-check-input" type="checkbox" name="destaque" id="destaque" ${v.destaque ? 'checked' : ''}><label class="form-check-label" for="destaque">Destaque na página inicial</label></div>
+                <button class="btn btn-primary w-100" type="submit"><i class="ri-save-3-line"></i> Salvar imóvel</button>
+                ${original ? '<button class="btn btn-link text-danger w-100 mt-2" type="button" id="excluir">Excluir imóvel</button>' : ''}
+                <div class="alert alert-success fs-14 mt-3 mb-0 d-none" id="salvo"></div>
+            </div></div>
+
+            <div class="card mb-4"><div class="card-header d-flex justify-content-between align-items-center"><h5 class="card-title mb-0">Captação</h5><i class="ri-lock-line text-muted" title="Não aparece no site"></i></div><div class="card-body">
+                <div class="fs-13 text-muted mb-3">Só a equipe vê estes dados.</div>
+                <div class="mb-3"><label class="form-label fw-medium">Proprietário</label><input name="proprietario" class="form-control" value="${esc(v.captacao.proprietario)}" placeholder="Nome do proprietário"></div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6"><label class="form-label fw-medium">Comissão</label><div class="input-group"><input name="comissao" class="form-control" inputmode="numeric" value="${v.captacao.comissao ?? 6}"><span class="input-group-text">%</span></div></div>
+                    <div class="col-6"><label class="form-label fw-medium">Chaves</label><select name="chaves" class="form-select">${opt(['Na imobiliária', 'Com o proprietário', 'Com o zelador'], v.captacao.chaves)}</select></div>
+                </div>
+                <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="exclusivo" id="exclusivo" ${v.captacao.exclusivo ? 'checked' : ''}><label class="form-check-label" for="exclusivo">Contrato de exclusividade assinado</label></div>
+            </div></div>
+
+            <div class="card mb-4"><div class="card-header d-flex justify-content-between align-items-center"><h5 class="card-title mb-0">SEO</h5><span class="badge" id="seo-nota"></span></div><div class="card-body">
+                <div class="fs-13 text-muted mb-2">Prévia no Google, montada sozinha a partir dos dados:</div>
+                <div class="google-preview border rounded-3 p-3 mb-3"><div class="url" id="g-url"></div><div class="t" id="g-title"></div><div class="d" id="g-desc"></div></div>
+                <ul class="list-unstyled fs-13 mb-0" id="seo-check"></ul>
+            </div></div>
+
+            ${original ? `<div class="card"><div class="card-header d-flex justify-content-between align-items-center"><h5 class="card-title mb-0">Interessados neste imóvel</h5><a class="btn btn-sm btn-light" href="comercio.html">Ver</a></div><div class="card-body">
+                <div class="d-flex gap-4"><div><div class="fs-22 fw-semibold">${contatos.length}</div><div class="fs-13 text-muted">leads</div></div><div><div class="fs-22 fw-semibold">${original.visitas}</div><div class="fs-13 text-muted">visualizações</div></div><div><div class="fs-22 fw-semibold">${contatos.filter((c) => ['visita', 'proposta', 'vendido'].includes(c.etapa)).length}</div><div class="fs-13 text-muted">visitas</div></div></div>
+            </div></div>` : ''}
+        </div></div>
+    </div>
+    </form>`;
+
+    const form = document.getElementById('form');
+    const num = (s) => Number(String(s).replace(/\D/g, '')) || '';
+
+    // Número com separador de milhar enquanto digita
+    form.addEventListener('input', (e) => {
+        if (e.target.value) e.target.classList.remove('is-invalid');
+        if ('num' in e.target.dataset) { const n = num(e.target.value); e.target.value = n === '' ? '' : n.toLocaleString('pt-BR'); }
+        if ('opc' in e.target.dataset) contarOpcionais();
+        seo();
+    });
+    form.addEventListener('change', (e) => { if (e.target.value) e.target.classList.remove('is-invalid'); seo(); });
+    const contarOpcionais = () => { document.getElementById('opc-n').textContent = `${form.querySelectorAll('[data-opc]:checked').length} marcadas`; };
+
+    // Fotos: reduz para 1280px em JPEG, para caber no navegador (no sistema real, vira WebP em vários tamanhos).
+    const fotosEl = document.getElementById('fotos');
+    function desenharFotos() {
+        document.getElementById('foto-info').textContent = `${v.fotos.length} foto(s)`;
+        fotosEl.innerHTML = v.fotos.map((f, i) => `<div class="photo-item ${i ? '' : 'capa'}" draggable="true" data-i="${i}"><img src="${esc(src(f))}" alt="">${i ? '' : '<span class="capa-tag">Capa</span>'}
+            <div class="acts">${i ? `<button type="button" title="Usar como capa" data-capa="${i}"><i class="ri-star-line"></i></button>` : ''}<button type="button" title="Remover" data-del="${i}"><i class="ri-delete-bin-line"></i></button></div></div>`).join('');
+    }
+    function reduzir(file) {
+        return new Promise((ok) => {
+            const r = new FileReader();
+            r.onload = () => { const img = new Image(); img.onload = () => {
+                const w = Math.min(1280, img.width); const c = document.createElement('canvas');
+                c.width = w; c.height = Math.round(img.height * (w / img.width));
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                ok(c.toDataURL('image/jpeg', 0.78));
+            }; img.src = r.result; };
+            r.readAsDataURL(file);
+        });
+    }
+    async function adicionar(files) {
+        for (const f of [...files].filter((f) => f.type.startsWith('image/'))) v.fotos.push(await reduzir(f));
+        desenharFotos(); seo();
+    }
+    const drop = document.getElementById('drop');
+    document.getElementById('arquivos').onchange = (e) => adicionar(e.target.files);
+    drop.ondragover = (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); drop.classList.add('over'); } };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); adicionar(e.dataTransfer.files); };
+    fotosEl.onclick = (e) => {
+        const del = e.target.closest('[data-del]'); const capa = e.target.closest('[data-capa]');
+        if (del) v.fotos.splice(Number(del.dataset.del), 1);
+        if (capa) v.fotos.unshift(...v.fotos.splice(Number(capa.dataset.capa), 1));
+        if (del || capa) { desenharFotos(); seo(); }
+    };
+    let arrastando = null;
+    fotosEl.ondragstart = (e) => { arrastando = Number(e.target.dataset.i); e.target.classList.add('dragging'); };
+    fotosEl.ondragend = () => { arrastando = null; desenharFotos(); };
+    fotosEl.ondragover = (e) => { const alvo = e.target.closest('.photo-item'); if (arrastando !== null && alvo) e.preventDefault(); };
+    fotosEl.ondrop = (e) => {
+        const alvo = e.target.closest('.photo-item'); if (arrastando === null || !alvo) return;
+        e.preventDefault();
+        v.fotos.splice(Number(alvo.dataset.i), 0, ...v.fotos.splice(arrastando, 1));
+        arrastando = null; desenharFotos(); seo();
+    };
+
+    function dados() {
+        const f = new FormData(form);
+        return { ...v, tipo: f.get('tipo'), finalidade: f.get('finalidade'), bairro: f.get('bairro'), quartos: Number(f.get('quartos')), suites: Number(f.get('suites')), banheiros: Number(f.get('banheiros')), vagas: Number(f.get('vagas')),
+            area: num(f.get('area')), terreno: num(f.get('terreno')), preco: num(f.get('preco')), condominio: num(f.get('condominio')), iptu: num(f.get('iptu')), descricao: f.get('descricao').trim(),
+            caracteristicas: [...form.querySelectorAll('[data-opc]:checked')].map((c) => c.value), status: f.get('status'), publicado: f.get('publicado') === 'on', destaque: f.get('destaque') === 'on',
+            captacao: { ...v.captacao, proprietario: f.get('proprietario').trim(), comissao: Number(f.get('comissao')) || 0, chaves: f.get('chaves'), exclusivo: f.get('exclusivo') === 'on' } };
+    }
+
+    // Valor justo pelo m² do bairro; aluguel ≈ 0,45% do valor de venda por mês.
+    function avaliar(d) {
+        if (!d.bairro || !d.area) return null;
+        const base = M2_BAIRRO[d.bairro] * ({ Cobertura: 1.18, Sobrado: 1.05, Terreno: 0.32, Chácara: 0.4, 'Sala comercial': 1.1 }[d.tipo] ?? 1);
+        const venda = Math.round(d.area * base / 5000) * 5000;
+        const valor = d.finalidade === 'aluguel' ? Math.round(venda * 0.0045 / 50) * 50 : venda;
+        return { m2: Math.round(base), valor, min: Math.round(valor * 0.94 / 100) * 100, max: Math.round(valor * 1.06 / 100) * 100 };
+    }
+
+    // Prévia do Google e nota de SEO, como na aba de SEO das páginas do CMS
+    function seo() {
+        const d = dados();
+        const titulo = d.tipo && d.bairro ? `${fmt.titulo(d)} ${FINALIDADES[d.finalidade].toLowerCase() === 'venda' ? 'à venda' : 'para alugar'} no ${d.bairro}`.replace(/\s+/g, ' ') : 'Tipo, quartos e bairro';
+        const desc = d.descricao || `${fmt.titulo(d)}${d.area ? ` com ${fmt.m2(d.area)}` : ''}${d.bairro ? ` no ${d.bairro}, ${IMOB.cidade}` : ''}${d.preco ? ` por ${fmt.valor(d)}` : ''}. Agende sua visita com a ${IMOB.nome}.`;
+        document.getElementById('g-url').textContent = `${IMOB.dominio} › imoveis › ${slug(titulo)}`;
+        document.getElementById('g-title').textContent = `${titulo} | ${IMOB.nome}`.slice(0, 65);
+        document.getElementById('g-desc').textContent = desc.length > 155 ? desc.slice(0, 152) + '…' : desc;
+        const av = avaliar(d);
+        document.getElementById('m2-info').innerHTML = d.preco && d.area && d.finalidade === 'venda'
+            ? `${fmt.preco(Math.round(d.preco / d.area))}/m²${av ? ` · média do bairro ${fmt.preco(av.m2)}/m²` : ''}` : '';
+        const regras = [
+            [d.tipo && d.bairro && d.quartos !== '', 'Título com tipo, quartos e bairro'],
+            [d.area && d.preco, 'Área e valor informados (aparecem no Google)'],
+            [v.fotos.length >= 8, `Pelo menos 8 fotos (${v.fotos.length})`],
+            [d.descricao.length >= 120, 'Descrição com 120 caracteres ou mais'],
+            [d.caracteristicas.length >= 4, 'Características preenchidas'],
+        ];
+        const nota = Math.round(regras.filter(([ok]) => ok).length / regras.length * 100);
+        const badge = document.getElementById('seo-nota');
+        badge.textContent = `${nota} · ${nota >= 80 ? 'Boa' : nota >= 50 ? 'Regular' : 'Fraca'}`;
+        badge.className = `badge bg-${nota >= 80 ? 'success' : nota >= 50 ? 'warning' : 'danger'}-subtle text-${nota >= 80 ? 'success' : nota >= 50 ? 'warning' : 'danger'}`;
+        document.getElementById('seo-check').innerHTML = regras.map(([ok, t]) => `<li class="mb-1"><i class="${ok ? 'ri-checkbox-circle-fill text-success' : 'ri-close-circle-line text-danger'}"></i> ${t}</li>`).join('');
+    }
+
+    // Avaliação rápida: no sistema real, cruza os anúncios da rede no portal com as vendas registradas no bairro.
+    document.getElementById('b-avaliar').addEventListener('click', () => {
+        const d = dados();
+        const av = avaliar(d);
+        if (!av) { avisar('Preencha bairro e área para a IA avaliar.'); return; }
+        const res = document.getElementById('aval-res');
+        const atual = d.preco ? (d.preco > av.max ? `<span class="text-danger">O valor informado está ${Math.round((d.preco / av.valor - 1) * 100)}% acima da média: deve demorar a sair.</span>` : d.preco < av.min ? '<span class="text-warning">O valor informado está abaixo da média: confira com o proprietário.</span>' : '<span class="text-success">O valor informado está dentro da faixa do bairro.</span>') : '';
+        res.innerHTML = `<div class="border rounded-3 bg-white p-3 mt-1"><div class="d-flex flex-wrap gap-4 mb-2">
+            <div><div class="text-muted">m² médio no ${esc(d.bairro)}</div><b>${fmt.preco(av.m2)}</b></div>
+            <div><div class="text-muted">Faixa de mercado</div><b>${fmt.preco(av.min)} a ${fmt.preco(av.max)}${d.finalidade === 'aluguel' ? '/mês' : ''}</b></div>
+            <div><div class="text-muted">Valor sugerido</div><b class="text-primary">${fmt.preco(av.valor)}${d.finalidade === 'aluguel' ? '/mês' : ''}</b></div></div>
+            ${atual} <button type="button" class="btn btn-sm btn-light-primary ms-1" id="usar-valor">Usar valor sugerido</button></div>`;
+        document.getElementById('usar-valor').onclick = () => {
+            const c = form.querySelector('[name=preco]'); c.value = av.valor.toLocaleString('pt-BR'); c.dispatchEvent(new Event('input', { bubbles: true }));
+            avisar('Valor sugerido aplicado. Confirme com o proprietário antes de publicar.');
+        };
+    });
+
+    // "IA": monta um texto a partir dos campos. No sistema real, vem da IA central.
+    document.getElementById('sugerir').onclick = () => {
+        const d = dados();
+        if (!d.bairro || !d.area) { avisar('Preencha pelo menos bairro e área para a IA escrever.'); return; }
+        const destaques = d.caracteristicas.slice(0, 5).join(', ').toLowerCase();
+        const comodos = [d.quartos ? `${d.quartos} ${d.quartos === 1 ? 'quarto' : 'quartos'}${d.suites ? ` (${d.suites} ${d.suites === 1 ? 'suíte' : 'suítes'})` : ''}` : '', d.banheiros ? `${d.banheiros} banheiros` : '', d.vagas ? `${d.vagas} ${d.vagas === 1 ? 'vaga' : 'vagas'} de garagem` : ''].filter(Boolean).join(', ');
+        const texto = `${d.tipo} com ${fmt.m2(d.area)} de área útil${d.terreno ? ` em terreno de ${fmt.m2(d.terreno)}` : ''}, no ${d.bairro}, ${IMOB.cidade}. `
+            + (comodos ? `São ${comodos}. ` : '')
+            + (destaques ? `Destaques: ${destaques}${d.caracteristicas.length > 5 ? ' e mais' : ''}. ` : '')
+            + (d.finalidade === 'aluguel' ? 'Aceita seguro-fiança ou título de capitalização como garantia. ' : 'Aceita financiamento bancário e estuda permuta. ')
+            + 'Agende sua visita com um corretor da Habitat!';
+        const area = form.querySelector('[name=descricao]');
+        area.value = '';
+        let i = 0;
+        const t = setInterval(() => { area.value += texto.slice(i, i + 4); i += 4; if (i >= texto.length) { clearInterval(t); seo(); } }, 12);
+    };
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        form.querySelectorAll('[required]').forEach((c) => c.classList.toggle('is-invalid', !c.value));
+        const invalido = form.querySelector('.is-invalid');
+        if (invalido) { invalido.focus(); avisar('Preencha os campos obrigatórios marcados em vermelho.'); return; }
+        const salvo = Store.salvarImovel(dados());
+        if (!salvo) return;
+        history.replaceState(null, '', `imovel.html?id=${salvo.id}`);
+        Object.assign(v, salvo);
+        const msg = document.getElementById('salvo');
+        msg.classList.remove('d-none');
+        msg.innerHTML = salvo.publicado && !['vendido', 'alugado'].includes(salvo.status)
+            ? `<b>Salvo e publicado!</b> O imóvel ${esc(salvo.codigo)} já está no site e no ${esc(PORTAL.nome)}.<br><a href="../loja/imovel.html?id=${salvo.id}" target="_blank" class="alert-link">Ver a página no site</a> · <a href="../loja/imoveis.html" target="_blank" class="alert-link">Ver todos</a>`
+            : '<b>Salvo.</b> Ele não aparece no site enquanto não estiver publicado e disponível.';
+        avisar('Imóvel salvo.');
+    });
+    document.getElementById('excluir')?.addEventListener('click', () => {
+        if (!confirm('Excluir este imóvel? Ele sai do site e do portal na hora.')) return;
+        Store.excluirImovel(original.id);
+        location.href = 'imoveis.html';
+    });
+
+    desenharFotos(); contarOpcionais(); seo();
+</script>
+</body>
+</html>

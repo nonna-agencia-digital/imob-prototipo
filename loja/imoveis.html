@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Imóveis · Habitat Imóveis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../painel/assets/css/icons.css">
+    <link rel="stylesheet" href="site.css">
+</head>
+<body data-page="estoque">
+
+<div class="page-head">
+    <div class="wrap">
+        <div class="crumbs"><a href="index.html">Início</a> › <span id="crumb-fin"></span></div>
+        <h1 id="h1"></h1>
+    </div>
+</div>
+
+<div class="wrap stock">
+    <aside class="filters" id="filters">
+        <h3>Filtrar <button type="button" id="limpar">Limpar</button></h3>
+        <div class="field"><label>Quero</label><div class="chips" id="f-fin"></div></div>
+        <div class="field"><label for="f-q">Buscar</label><input id="f-q" placeholder="Código ou palavra (ex.: piscina)"></div>
+        <div class="field"><label>Tipo</label><div class="chips" id="f-tipo"></div></div>
+        <div class="field"><label for="f-bairro">Bairro</label><select id="f-bairro"><option value="">Todos</option></select></div>
+        <div class="field"><label>Quartos</label><div class="chips" id="f-quartos"></div></div>
+        <div class="field"><label>Vagas</label><div class="chips" id="f-vagas"></div></div>
+        <div class="field"><label for="f-preco">Valor até: <b id="f-preco-txt"></b></label><input type="range" id="f-preco"></div>
+        <div class="field"><label for="f-area">Área a partir de</label><select id="f-area"><option value="">Qualquer</option><option value="60">60 m²</option><option value="100">100 m²</option><option value="150">150 m²</option><option value="250">250 m²</option></select></div>
+    </aside>
+
+    <div>
+        <div class="stock-bar">
+            <div><b id="total"></b> <span class="crumbs" id="total-txt"></span></div>
+            <div style="display:flex;gap:10px;align-items:center">
+                <button class="btn btn-outline btn-sm filters-open" type="button" onclick="document.getElementById('filters').classList.toggle('open')"><i class="ri-filter-3-line"></i> Filtros</button>
+                <div class="field"><label for="ordem">Ordenar</label>
+                    <select id="ordem"><option value="recentes">Mais recentes</option><option value="menor">Menor valor</option><option value="maior">Maior valor</option><option value="area">Maior área</option><option value="m2">Menor valor do m²</option></select></div>
+            </div>
+        </div>
+        <div class="grid" id="lista"></div>
+    </div>
+</div>
+
+<script src="../assets/data.js"></script>
+<script src="site.js"></script>
+<script>
+    const todos = Store.publicados();
+    const p = params();
+    const estado = { fin: p.finalidade ?? 'venda', tipo: p.tipo ?? '', bairro: p.bairro ?? '', quartos: p.quartos ?? '', vagas: '', preco: Number(p.preco_max) || null };
+    const $ = (id) => document.getElementById(id);
+    $('f-bairro').insertAdjacentHTML('beforeend', BAIRROS.map((m) => `<option>${esc(m)}</option>`).join(''));
+    $('f-bairro').value = estado.bairro;
+    const preco = $('f-preco');
+
+    // A régua de valor muda com a finalidade: venda em milhares, aluguel por mês.
+    function ajustarRegua(manter) {
+        const lista = todos.filter((v) => v.finalidade === estado.fin);
+        const passo = estado.fin === 'aluguel' ? 100 : 10000;
+        const max = Math.ceil(Math.max(...lista.map((v) => v.preco), passo) / passo) * passo;
+        preco.step = passo; preco.min = estado.fin === 'aluguel' ? 500 : 100000; preco.max = max;
+        preco.value = manter && estado.preco ? Math.min(estado.preco, max) : max;
+    }
+
+    function chips(id, lista, chave, rotulo = (x) => x) {
+        $(id).innerHTML = lista.map((x) => `<button type="button" class="chip ${String(estado[chave]) === String(x) ? 'on' : ''}" data-v="${esc(x)}">${esc(rotulo(x))}</button>`).join('');
+        $(id).onclick = (e) => {
+            const b = e.target.closest('.chip');
+            if (!b) return;
+            if (chave === 'fin') { estado.fin = b.dataset.v; ajustarRegua(false); }
+            else estado[chave] = estado[chave] === b.dataset.v ? '' : b.dataset.v;
+            chips(id, lista, chave, rotulo);
+            render();
+        };
+    }
+
+    function render() {
+        const q = $('f-q').value.trim().toLowerCase();
+        estado.bairro = $('f-bairro').value;
+        estado.preco = Number(preco.value);
+        $('f-preco-txt').textContent = fmt.preco(estado.preco) + (estado.fin === 'aluguel' ? '/mês' : '');
+        const aluguel = estado.fin === 'aluguel';
+        $('h1').textContent = aluguel ? 'Imóveis para alugar' : 'Imóveis à venda';
+        $('crumb-fin').textContent = aluguel ? 'Alugar' : 'Comprar';
+
+        let lista = todos.filter((v) => v.finalidade === estado.fin
+            && (!q || `${v.codigo} ${v.tipo} ${v.bairro} ${v.descricao} ${v.caracteristicas.join(' ')}`.toLowerCase().includes(q))
+            && (!estado.tipo || v.tipo === estado.tipo)
+            && (!estado.bairro || v.bairro === estado.bairro)
+            && (!estado.quartos || v.quartos >= Number(estado.quartos))
+            && (!estado.vagas || v.vagas >= Number(estado.vagas))
+            && (!$('f-area').value || v.area >= Number($('f-area').value))
+            && v.preco <= estado.preco);
+
+        const ordem = { menor: (a, b) => a.preco - b.preco, maior: (a, b) => b.preco - a.preco, area: (a, b) => b.area - a.area, m2: (a, b) => a.preco / a.area - b.preco / b.area, recentes: (a, b) => b.criado.localeCompare(a.criado) }[$('ordem').value];
+        lista = lista.sort(ordem);
+
+        $('total').textContent = lista.length;
+        $('total-txt').textContent = lista.length === 1 ? 'imóvel encontrado' : 'imóveis encontrados';
+        $('lista').innerHTML = lista.length ? lista.map(cardImovel).join('') : '<div class="empty" style="grid-column:1/-1"><i class="ri-search-eye-line" style="font-size:40px"></i><p>Nenhum imóvel com esses filtros.<br>Conte para um corretor o que você procura: avisamos quando entrar um imóvel assim.</p><a class="btn btn-wa" href="#" data-wa><i class="ri-whatsapp-line"></i> Encomendar um imóvel</a></div>';
+    }
+
+    ajustarRegua(true);
+    chips('f-fin', ['venda', 'aluguel'], 'fin', (x) => (x === 'venda' ? 'Comprar' : 'Alugar'));
+    chips('f-tipo', TIPOS, 'tipo');
+    chips('f-quartos', ['1', '2', '3', '4'], 'quartos', (x) => `${x}+`);
+    chips('f-vagas', ['1', '2', '3'], 'vagas', (x) => `${x}+`);
+    ['f-q', 'f-bairro', 'f-area', 'f-preco', 'ordem'].forEach((id) => $(id).addEventListener('input', render));
+    $('limpar').onclick = () => { location.href = `imoveis.html?finalidade=${estado.fin}`; };
+    render();
+</script>
+</body>
+</html>
