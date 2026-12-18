@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Protótipo para imobiliárias · Arkanno CMS</title>
+    <title>VitrineMob Imóveis · Protótipo navegável</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="painel/assets/css/icons.css">
@@ -57,13 +57,14 @@
         footer button { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 8px 14px; cursor: pointer; font: inherit; }
         @media (max-width: 980px) { .portas, .principios { grid-template-columns: 1fr 1fr; } .fluxo { grid-template-columns: 1fr; } .passo { border-right: 0; border-bottom: 1px solid var(--border); } }
         @media (max-width: 620px) { .portas, .principios { grid-template-columns: 1fr; } }
+            .vertical { font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: rgba(255,255,255,.14); color: #fff; padding: 4px 9px; border-radius: 99px; vertical-align: middle; }
     </style>
 </head>
 <body>
 <header><div class="wrap">
     <div class="topo">
-        <div class="marca"><span class="m"><i class="ri-home-smile-fill"></i></span><span>vitrine<b>imob</b></span></div>
-        <span class="aviso"><i class="ri-information-line"></i> Protótipo navegável · imobiliária, pessoas e números fictícios · nome do portal provisório</span>
+        <div class="marca"><span class="m"><i class="ri-home-smile-fill"></i></span><span>vitrine<b>mob</b> <em class="vertical">Imóveis</em></span></div>
+        <span class="aviso"><i class="ri-information-line"></i> Protótipo navegável · imobiliária, pessoas e números fictícios</span>
     </div>
     <h1>A ferramenta de <em>vendas, tráfego e inteligência</em> da imobiliária.</h1>
     <p>Cada imobiliária tem o próprio site, com o próprio domínio. O painel do site junta compradores, inquilinos, proprietários, WhatsApp, campanhas e dados de mercado. O portal leva mais clientes, e todo contato vai direto para a imobiliária.</p>
@@ -73,7 +74,7 @@
     <div class="portas">
         <a class="porta" href="loja/index.html"><div class="ic" style="background:#c4862f"><i class="ri-global-line"></i></div><h2>Site da imobiliária</h2><p>O site da Habitat Imóveis, com domínio próprio. Busca para comprar ou alugar, agendamento de visita e "anuncie seu imóvel".</p><small>habitatimoveis.com.br</small><span class="ir">Abrir o site <i class="ri-arrow-right-line"></i></span></a>
         <a class="porta" href="painel/index.html"><div class="ic" style="background:#1d6b78"><i class="ri-dashboard-3-line"></i></div><h2>Painel da imobiliária</h2><p>As centrais de Performance, Comércio e Campanhas, captação de imóveis, WhatsApp com IA, análise de atendimento e mercado.</p><small>habitatimoveis.com.br/painel</small><span class="ir">Abrir o painel <i class="ri-arrow-right-line"></i></span></a>
-        <a class="porta" href="portal/index.html"><div class="ic" style="background:var(--brand)"><i class="ri-community-line"></i></div><h2>Portal VitrineImob</h2><p>Os imóveis de todas as imobiliárias num lugar só, com busca em texto livre e valor comparado com o bairro.</p><small>vitrineimob.com.br (nome provisório)</small><span class="ir">Abrir o portal <i class="ri-arrow-right-line"></i></span></a>
+        <a class="porta" href="portal/index.html"><div class="ic" style="background:var(--brand)"><i class="ri-community-line"></i></div><h2>Portal VitrineMob Imóveis</h2><p>Os imóveis de todas as imobiliárias num lugar só, com busca em texto livre e valor comparado com o bairro.</p><small>vitrinemob.com.br/imoveis</small><span class="ir">Abrir o portal <i class="ri-arrow-right-line"></i></span></a>
         <a class="porta" href="app/index.html"><div class="ic" style="background:#0aa06e"><i class="ri-smartphone-line"></i></div><h2>App do corretor</h2><p>Aviso de lead novo no celular, resposta sugerida pela IA, carteira e agenda de visitas na mão.</p><small>app da equipe</small><span class="ir">Abrir o app <i class="ri-arrow-right-line"></i></span></a>
     </div>
 
@@ -119,7 +120,7 @@
     </section>
 
     <footer>
-        <span><img src="painel/assets/img/arkanno-horizontal-fundo-claro.svg" alt="Arkanno CMS" style="vertical-align:middle"> &nbsp;Feito no Arkanno CMS · Nonna Agência Digital</span>
+        <span>VitrineMob Imóveis · protótipo navegável</span>
         <button type="button" id="reset"><i class="ri-restart-line"></i> Restaurar os dados do protótipo</button>
     </footer>
 </div>

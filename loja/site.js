@@ -1,5 +1,5 @@
 // Partes comuns do site: barra do protótipo, cabeçalho, rodapé, card de
-// imóvel e o botão de WhatsApp com captação (como o widget do Arkanno CMS).
+// imóvel e o botão de WhatsApp com captação (widget de WhatsApp da VitrineMob).
 
 const PAGINA = document.body.dataset.page;
 
@@ -44,7 +44,7 @@ function footer() {
             <div><h4>Tipos de imóvel</h4><ul>${TIPOS.map((c) => `<li><a href="imoveis.html?tipo=${encodeURIComponent(c)}">${c}</a></li>`).join('')}</ul></div>
             <div><h4>Atendimento</h4><ul><li>${esc(IMOB.telefone)}</li><li>${esc(IMOB.email)}</li><li>${esc(IMOB.endereco)}</li><li>${esc(IMOB.horario)}</li></ul></div>
         </div>
-        <div class="bottom"><span>© ${new Date().getFullYear()} ${esc(IMOB.nome)}. Todos os direitos reservados.</span><span><a href="creditos.html">Créditos das fotos</a> · Site no Arkanno CMS · Nonna Agência Digital</span></div>
+        <div class="bottom"><span>© ${new Date().getFullYear()} ${esc(IMOB.nome)}. Todos os direitos reservados.</span><span><a href="creditos.html">Créditos das fotos</a> · Site na VitrineMob Imóveis</span></div>
     </div></footer>`;
 }
 

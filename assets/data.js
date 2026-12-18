@@ -19,7 +19,7 @@ function rng(seed) {
 const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
 
 // Nome provisório do portal de imóveis: troque aqui e ele muda em todas as telas.
-const PORTAL = { nome: 'VitrineImob', dominio: 'vitrineimob.com.br', marca: ['vitrine', 'imob'] };
+const PORTAL = { nome: 'VitrineMob Imóveis', dominio: 'vitrinemob.com.br/imoveis', marca: ['vitrine', 'mob'], vertical: 'Imóveis' };
 
 const IMOB = {
     nome: 'Habitat Imóveis',
