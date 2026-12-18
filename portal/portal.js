@@ -12,7 +12,7 @@ const ANUNCIOS = anunciosPortal().map((a) => (a.loja === 'habitat' ? { ...a, des
 });
 const anuncio = (uid) => ANUNCIOS.find((a) => a.uid === uid);
 const CIDADES = [...new Set(IMOBS_REDE.map((l) => l.cidade))];
-const marcaPortal = () => `${PORTAL.marca[0]}<b>${PORTAL.marca[1]}</b>`;
+const marcaPortal = () => `${PORTAL.marca[0]}<b>${PORTAL.marca[1]}</b><em class="vertical">${PORTAL.vertical}</em>`;
 const semAcento = (t) => String(t ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 function seloPreco(a) {
