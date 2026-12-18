@@ -36,7 +36,7 @@ function painel({ ativo, titulo, subtitulo = '', acoes = '', modulo = null }) {
     const whats = Object.values(conversas).filter((c) => c.at(-1)?.de === 'cliente').length;
     const capt = Store.captacoes().filter((c) => c.status === 'avaliar').length;
     const badges = { novos, whats, capt };
-    const brand = '<img src="assets/img/vitrinemob-simbolo.svg" alt="" class="vm-symbol"><h3 class="vm-brand" aria-label="VitrineMob Imóveis"><span class="w">vitrine<b>mob</b></span><span class="t">Imóveis</span></h3>';
+    const brand = '<img src="assets/img/vitrinemob-simbolo.svg" alt="" class="vm-symbol"><h3 class="vm-brand" aria-label="VitrineImob"><span class="w">vitrine<b>imob</b></span></h3>';
     const itens = MENU.map((m) => {
         if (m.title) return `<li class="pe-menu-title">${m.title}</li>`;
         const on = modOn(m.mod);
@@ -83,7 +83,7 @@ function painel({ ativo, titulo, subtitulo = '', acoes = '', modulo = null }) {
             </div>
             <div id="conteudo"></div>
         </div>
-        <footer class="footer"><div class="container-fluid"><div class="d-flex justify-content-between align-items-center gap-2 fs-13"><span>VitrineMob Imóveis · painel da imobiliária</span><span class="text-muted d-none d-sm-block">Todos os dados desta imobiliária ficam neste site.</span></div></div></footer>
+        <footer class="footer"><div class="container-fluid"><div class="d-flex justify-content-between align-items-center gap-2 fs-13"><span>VitrineImob · painel da imobiliária</span><span class="text-muted d-none d-sm-block">Todos os dados desta imobiliária ficam neste site.</span></div></div></footer>
         </main>
     </div>
     <div class="toast-proto" id="toast"></div>`);
