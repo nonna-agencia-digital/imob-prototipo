@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Comparar imóveis · VitrineMob Imóveis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../painel/assets/css/icons.css">
+    <link rel="stylesheet" href="portal.css">
+    <link rel="stylesheet" href="comparar.css">
+</head>
+<body>
+<section class="bloco" style="padding-top:36px"><div class="wrap">
+    <h1 style="margin:0 0 8px;font-size:clamp(28px,3.4vw,40px);letter-spacing:-.02em">Comparar imóveis</h1>
+    <div class="cmp-topo">
+        <p>Até 4 imóveis de imobiliárias diferentes, lado a lado. O melhor valor de cada linha fica em verde.</p>
+        <label class="cmp-chave"><input type="checkbox" id="so-dif"> Mostrar só as diferenças</label>
+    </div>
+    <div id="comparacao"></div>
+    <p class="cmp-nota"><i class="ri-medal-line"></i> Melhor valor: mais área, quartos, vagas e características; menor valor e valor do m²; preço mais abaixo do bairro; imobiliária com nota maior. Valores só competem entre imóveis da mesma finalidade.</p>
+</div></section>
+
+<script src="../assets/data.js"></script>
+<script src="portal.js"></script>
+<script src="comparar.js"></script>
+<script>
+    const caixa = document.getElementById('comparacao');
+    const so = document.getElementById('so-dif');
+    const desenhar = () => Comparar.tabela(caixa, { soDiferencas: so.checked });
+    so.addEventListener('change', desenhar);
+    document.addEventListener('comparar', desenhar);
+    // Um link pode trazer a comparação pronta: comparar.html?ids=1,3,4
+    const pedido = new URLSearchParams(location.search).get('ids');
+    if (pedido) localStorage.setItem(COMPARAR_CFG.chave, JSON.stringify(pedido.split(',').slice(0, Comparar.max)));
+    desenhar();
+</script>
+</body>
+</html>

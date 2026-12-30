@@ -50,12 +50,47 @@ function footer() {
     </div></footer>`;
 }
 
+// O comparador (comparar.js): imóveis de imobiliárias diferentes, lado a lado.
+const COMPARAR_CFG = {
+    chave: 'imob-portal-comparar', max: 4, nome: { um: 'imóvel', varios: 'imóveis' },
+    pagina: 'comparar.html', lista: 'busca.html',
+    botoes: { ir: 'btn btn-brand btn-sm', ver: 'btn btn-ghost btn-sm', vazio: 'btn btn-brand' },
+    item: (uid) => anuncio(uid) ?? null,
+    resumo: (a) => ({ titulo: fmt.titulo(a), sub: `${fmt.local(a)} · Cód. ${a.codigo}`, foto: src(a.fotos[0]) ?? FOTO_VAZIA, href: `imovel.html?uid=${encodeURIComponent(a.uid)}`, preco: `${fmt.preco(a.preco)}${a.finalidade === 'aluguel' ? '<small>/mês</small>' : ''}`, selo: FINALIDADES[a.finalidade] }),
+    grupos: [
+        { titulo: 'Valores', campos: [
+            { rotulo: 'Finalidade', texto: (v) => FINALIDADES[v.finalidade] },
+            { rotulo: 'Valor', texto: (v) => fmt.valor(v), num: (v) => v.preco, melhor: 'menor', porGrupo: (v) => v.finalidade },
+            { rotulo: 'Valor do m²', texto: (v) => (v.area ? fmt.preco(v.preco / v.area) : null), num: (v) => (v.area ? Math.round(v.preco / v.area) : null), melhor: 'menor', porGrupo: (v) => `${v.finalidade}` },
+            { rotulo: 'Condomínio', texto: (v) => (v.condominio ? `${fmt.preco(v.condominio)}/mês` : 'Não tem'), num: (v) => v.condominio, melhor: 'menor' },
+            { rotulo: 'IPTU', texto: (v) => (v.iptu ? fmt.preco(v.iptu) + (v.finalidade === 'aluguel' ? '/mês' : '/ano') : '—'), num: (v) => v.iptu, melhor: 'menor', porGrupo: (v) => v.finalidade },
+            { rotulo: 'Comparado com o bairro', texto: (a) => { const d = a.preco / a.media - 1; return d <= -0.02 ? `Bom preço (${fmt.pct(-d)} abaixo)` : d <= 0.02 ? 'Preço justo' : `Acima da média (${fmt.pct(d)})`; }, num: (a) => Math.round((a.preco / a.media - 1) * 1000), melhor: 'menor' },
+        ] },
+        { titulo: 'Imobiliária', campos: [
+            { rotulo: 'Imobiliária', texto: (a) => a.lojaNome },
+            { rotulo: 'Nota', texto: (a) => `${imobRede(a.loja).nota.toLocaleString('pt-BR')} ★`, num: (a) => imobRede(a.loja).nota, melhor: 'maior' },
+        ] },
+        { titulo: 'Imóvel', campos: [
+            { rotulo: 'Tipo', texto: (v) => v.tipo },
+            { rotulo: 'Bairro', texto: (v) => fmt.local(v) },
+            { rotulo: 'Área construída', texto: (v) => (v.area ? fmt.m2(v.area) : null), num: (v) => v.area, melhor: 'maior' },
+            { rotulo: 'Terreno', texto: (v) => (v.terreno ? fmt.m2(v.terreno) : null), num: (v) => v.terreno, melhor: 'maior' },
+            { rotulo: 'Quartos', texto: (v) => String(v.quartos || '—'), num: (v) => v.quartos, melhor: 'maior' },
+            { rotulo: 'Suítes', texto: (v) => String(v.suites || '—'), num: (v) => v.suites, melhor: 'maior' },
+            { rotulo: 'Banheiros', texto: (v) => String(v.banheiros || '—'), num: (v) => v.banheiros, melhor: 'maior' },
+            { rotulo: 'Vagas', texto: (v) => String(v.vagas || '—'), num: (v) => v.vagas, melhor: 'maior' },
+            { rotulo: 'Código', texto: (v) => v.codigo },
+        ] },
+        { titulo: 'Características', opcoes: (v) => v.caracteristicas ?? [] },
+    ],
+};
+
 function cardAnuncio(a) {
     const aluguel = a.finalidade === 'aluguel';
     return `<a class="card-v" href="imovel.html?uid=${encodeURIComponent(a.uid)}">
         <div class="photo"><img src="${esc(src(a.fotos[0]) ?? FOTO_VAZIA)}" alt="${esc(fmt.titulo(a))}" loading="lazy">
             ${a.destaque ? '<span class="tag">Destaque</span>' : ''}
-            ${aluguel ? '<span class="tag ink right">Aluguel</span>' : a.status === 'reservado' ? '<span class="tag ink right">Com proposta</span>' : ''}</div>
+            ${aluguel ? '<span class="tag ink right">Aluguel</span>' : a.status === 'reservado' ? '<span class="tag ink right">Com proposta</span>' : ''}${Comparar.botao(a.uid)}</div>
         <div class="body">
             <h3>${esc(fmt.titulo(a))}</h3>
             <div class="versao">${esc(a.bairro)}, ${esc(a.cidade)}</div>

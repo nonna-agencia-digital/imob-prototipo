@@ -11,6 +11,8 @@
     --muted: #5f7379;
     --radius: 16px;
     --shadow: 0 12px 34px rgba(12, 43, 54, .08);
+    --accent: var(--brand);
+    --white: #fff;
     --font: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 * { box-sizing: border-box; }

@@ -9,11 +9,13 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="../painel/assets/css/icons.css">
     <link rel="stylesheet" href="portal.css">
+    <link rel="stylesheet" href="comparar.css">
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <script src="../assets/data.js"></script>
 <script src="portal.js"></script>
+<script src="comparar.js"></script>
 <script>
     const a = anuncio(params().uid) ?? ANUNCIOS[0];
     const loja = imobRede(a.loja);
@@ -69,6 +71,7 @@
                     <button class="btn btn-wa btn-block" type="submit"><i class="ri-whatsapp-line"></i> Falar com o corretor</button>
                     <p class="nota-lgpd"><i class="ri-lock-line"></i> Sua mensagem vai direto para a ${esc(loja.nome)}. O ${esc(PORTAL.nome)} não guarda nem revende seus dados.</p>
                 </form>
+                ${Comparar.botaoGrande(a.uid, 'btn btn-ghost btn-block')}
                 <div style="display:flex;gap:8px;margin-top:12px">
                     <a class="btn btn-ghost btn-sm" style="flex:1" href="loja.html?id=${loja.id}"><i class="ri-building-2-line"></i> Carteira da imobiliária</a>
                     <a class="btn btn-ghost btn-sm" style="flex:1" href="${habitat ? `../loja/imovel.html?id=${a.id}` : '#'}" id="ver-site"><i class="ri-global-line"></i> Site da imobiliária</a>
