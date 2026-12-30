@@ -6,9 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Imóvel · Habitat Imóveis</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="../painel/assets/css/icons.css">
     <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="comparar.css">
+    <script src="estilos.js"></script>
 </head>
 <body data-page="imovel">
 
@@ -27,6 +28,7 @@
 
 <script src="../assets/data.js"></script>
 <script src="site.js"></script>
+<script src="comparar.js"></script>
 <script>
     const v = Store.imovel(params().id);
     const main = document.getElementById('conteudo');
@@ -90,6 +92,7 @@
                     <div class="stack">
                         <a class="btn btn-accent btn-block" href="#visita"><i class="ri-calendar-check-line"></i> Agendar uma visita</a>
                         <a class="btn btn-wa btn-block" href="#" data-wa><i class="ri-whatsapp-line"></i> Conversar no WhatsApp</a>
+                        ${Comparar.botaoGrande(v.id, 'btn btn-outline btn-block')}
                     </div>
                 </div>
                 <div class="box" id="visita">

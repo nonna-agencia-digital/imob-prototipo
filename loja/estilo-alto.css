@@ -1,0 +1,137 @@
+/* Estilo Alto padrão: claro, elegante, com letras serifadas e fotos amplas.
+   As cores são de exemplo: no site real, o bronze vira a cor da marca da imobiliária. */
+:root {
+    --primary: #1c1a17;
+    --primary-2: #2b2823;
+    --accent: #9a7b4f;
+    --accent-dark: #806540;
+    --surface: #f4efe7;
+    --border: #e4dccf;
+    --text: #1c1a17;
+    --muted: #7a7266;
+    --white: #fbf8f3;
+    --radius: 2px;
+    --shadow: 0 24px 50px rgba(28, 26, 23, .12);
+    --font: 'Jost', system-ui, sans-serif;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+}
+body { background: var(--white); font-weight: 400; }
+h1, h2, h3, .logo, .big-price, .summary h1 { font-family: var(--serif); font-weight: 600; letter-spacing: 0 !important; }
+
+/* Cabeçalho claro, menu em caixa alta fina */
+.top { background: var(--primary); color: #d8cfc0; }
+.header { background: rgba(251, 248, 243, .94); backdrop-filter: blur(10px); border-bottom-color: var(--border); }
+.header .wrap { height: 86px; }
+.logo { font-size: 27px; }
+.logo-mark { background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 50%; }
+.logo small { color: var(--accent); letter-spacing: .24em; font-family: var(--font); }
+.menu a { text-transform: uppercase; font-size: 12.5px; letter-spacing: .18em; font-weight: 500; border-radius: 0; color: var(--text); }
+.menu a:hover, .menu a.active { background: none; color: var(--accent); }
+.header .btn-wa { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+
+/* Botões retos */
+.btn { border-radius: 0; text-transform: uppercase; letter-spacing: .16em; font-size: 12.5px; font-weight: 500; padding: 16px 30px; }
+.btn-sm { padding: 10px 16px; font-size: 11.5px; }
+.btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+.btn-outline:hover { background: var(--primary); color: #fff; }
+.btn-ghost { background: transparent; border: 1px solid rgba(255,255,255,.55); color: #fff; }
+.btn-ghost:hover { border-color: #fff; background: rgba(255,255,255,.1); }
+.btn-dark { background: var(--primary); }
+
+/* Abertura com a foto inteira */
+.a-hero { min-height: min(calc(100vh - 160px), 720px); display: flex; align-items: center; color: #fff; text-align: center;
+    background: linear-gradient(180deg, rgba(20,18,15,.38), rgba(20,18,15,.62)), url('../assets/img/casa-piscina-1.jpg') center 55%/cover; }
+.a-hero .wrap { padding: 110px 0 150px; }
+.a-eyebrow { text-transform: uppercase; letter-spacing: .34em; font-size: 12.5px; color: #eadcc4; }
+.a-hero h1 { font-size: clamp(44px, 6.6vw, 88px); line-height: 1; margin: 22px auto 22px; max-width: 920px; font-weight: 500; }
+.a-hero h1 em { color: #e6cfa6; }
+.a-hero p { font-size: 18.5px; color: #eee6d9; max-width: 620px; margin: 0 auto 34px; font-weight: 300; }
+.a-hero .hero-actions { justify-content: center; }
+
+/* A busca encostada na abertura */
+.a-busca { margin-top: -86px; position: relative; z-index: 5; }
+.a-busca .tabs { display: flex; gap: 4px; }
+.a-busca .tabs button { border: 0; border-radius: 0; background: rgba(251,248,243,.94); color: var(--primary); padding: 11px 22px; cursor: pointer; text-transform: uppercase; letter-spacing: .16em; font-size: 12px; font-weight: 500; }
+.a-busca .tabs button.on { color: #fff; }
+.a-busca form { background: #fff; padding: 24px; display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 14px; align-items: end; box-shadow: var(--shadow); }
+.search .tabs button.on, .a-busca .tabs button.on { background: var(--primary); }
+
+/* Seções */
+.section { padding: 100px 0; }
+.section.alt { background: var(--surface); }
+.kicker, .section-head .kicker { color: var(--accent); text-transform: uppercase; letter-spacing: .3em; font-size: 12px; font-weight: 500; }
+.section-head h2, .a-titulo h2, .a-split h2, .cta h2 { font-size: clamp(34px, 4.2vw, 54px); line-height: 1.05; font-weight: 500; }
+.a-titulo { text-align: center; margin-bottom: 50px; }
+.a-titulo h2 { margin: 10px 0 8px; }
+.a-titulo p { color: var(--muted); margin: 0; }
+.a-centro { text-align: center; margin-top: 50px; }
+
+/* Card: foto ampla e texto sereno embaixo */
+.grid { gap: 34px; }
+.card-a { background: transparent; border: 0; border-radius: 0; }
+.card-a:hover { transform: none; box-shadow: none; }
+.card-a .photo { aspect-ratio: 16/11; border-radius: 0; }
+.card-a .body { padding: 22px 2px 0; gap: 6px; }
+.a-local { text-transform: uppercase; letter-spacing: .22em; font-size: 11.5px; color: var(--accent); }
+.card-a h3 { font-size: clamp(26px, 2.4vw, 32px); line-height: 1.05; font-weight: 500; }
+.a-det { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-size: 14.5px; }
+.a-det i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.a-preco { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--border); margin-top: 12px; padding-top: 14px; }
+.a-preco b { font-family: var(--serif); font-size: 30px; font-weight: 600; }
+.a-preco b small { font-family: var(--font); font-size: 13px; color: var(--muted); font-weight: 400; }
+.a-preco span { text-transform: uppercase; letter-spacing: .16em; font-size: 11.5px; color: var(--accent); display: inline-flex; gap: 6px; align-items: center; }
+.tag { background: var(--white); color: var(--text); border-radius: 0; letter-spacing: .18em; font-size: 10.5px; font-weight: 600; }
+.tag.rent, .tag.dark { background: var(--primary); color: #fff; }
+.tag.right { background: rgba(28,26,23,.6); }
+
+/* Atendimento */
+.a-split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 72px; align-items: center; }
+.a-split img { width: 100%; aspect-ratio: 4/5; object-fit: cover; }
+.a-split h2 { margin: 12px 0 30px; }
+.a-lista { list-style: none; padding: 0; margin: 0 0 34px; display: grid; gap: 22px; }
+.a-lista li { display: flex; gap: 18px; }
+.a-lista i { color: var(--accent); font-size: 26px; }
+.a-lista b { display: block; font-weight: 500; font-size: 17px; }
+.a-lista span { color: var(--muted); font-size: 15px; }
+
+.a-bairros { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+.a-bairros a { padding: 26px 24px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); font-family: var(--serif); font-size: 26px; transition: .2s; }
+.a-bairros a span { display: block; font-family: var(--font); font-size: 13px; color: var(--muted); letter-spacing: .06em; }
+.a-bairros a:hover { background: var(--surface); color: var(--accent); }
+
+.a-depoimento { text-align: center; max-width: 840px; }
+.a-depoimento blockquote { font-family: var(--serif); font-size: clamp(26px, 3vw, 38px); line-height: 1.3; margin: 18px 0 24px; font-style: italic; }
+.a-depoimento b { display: block; font-weight: 500; }
+.a-depoimento span { color: var(--muted); font-size: 14px; }
+.stars { color: var(--accent); }
+
+.cta { background: var(--primary); border-radius: 0; }
+.field label { text-transform: uppercase; letter-spacing: .14em; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.cta .field label { color: #cbbfa9; }
+.field input, .field select, .field textarea { border-radius: 0; background: #fff; }
+
+/* Listagem, imóvel e contato */
+.page-head { background: var(--surface); }
+.filters, .box, .review, .benefit, .cat { border-radius: 0; background: #fff; }
+.card-v { border-radius: 0; }
+.chip { border-radius: 0; }
+.chip.on { background: var(--primary); border-color: var(--primary); }
+.cat i, .benefit i, .info-list i { background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 50%; }
+.card-v .price b, .summary .big-price { color: var(--primary); font-family: var(--serif); }
+.gallery .main, .thumbs button { border-radius: 0; }
+.footer { background: var(--primary); }
+input[type=range] { accent-color: var(--accent); }
+
+@media (max-width: 1024px) {
+    .a-split { grid-template-columns: 1fr; gap: 40px; }
+    .a-busca form { grid-template-columns: repeat(2, 1fr); }
+    .a-busca form .btn { grid-column: 1 / -1; }
+    .a-bairros { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 767px) {
+    .a-hero { min-height: auto; }
+    .a-hero .wrap { padding: 80px 0 130px; }
+    .a-busca form { grid-template-columns: 1fr; }
+    .section { padding: 64px 0; }
+    .a-bairros a { font-size: 21px; padding: 18px; }
+}

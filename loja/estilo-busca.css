@@ -1,0 +1,105 @@
+/* Estilo Busca primeiro: claro e compacto, com a busca no cabeçalho, os imóveis
+   logo na abertura e o valor do m². As cores são de exemplo: no site real, são as da imobiliária. */
+:root {
+    --primary: #0c3b5e;
+    --primary-2: #124e7a;
+    --accent: #0a78b8;
+    --accent-dark: #08649a;
+    --price: #0c3b5e;
+    --surface: #f1f5f8;
+    --border: #dbe3ea;
+    --text: #0f1c26;
+    --muted: #586673;
+    --radius: 8px;
+    --shadow: 0 8px 24px rgba(12, 59, 94, .1);
+    --font: 'Inter', system-ui, sans-serif;
+}
+body { font-size: 15px; }
+.btn { border-radius: 6px; padding: 11px 18px; }
+
+/* Cabeçalho com a busca e os tipos de imóvel como menu */
+.top { background: var(--primary); }
+.header { position: sticky; }
+.header .wrap { height: 74px; gap: 20px; }
+.logo { font-size: 20px; }
+.logo-mark { background: var(--accent); border-radius: 8px; }
+.b-busca { flex: 1; display: flex; align-items: center; gap: 6px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px; padding: 4px; max-width: 680px; }
+.b-busca:focus-within { border-color: var(--accent); background: #fff; }
+.b-busca select { flex: 1; min-width: 0; border: 0; background: transparent; padding: 8px 10px; font-size: 14.5px; outline: none; border-right: 1px solid var(--border); border-radius: 0; }
+.b-busca select:nth-of-type(3) { border-right: 0; }
+.b-nav { background: #fff; border-top: 1px solid var(--border); }
+.b-nav .wrap { display: flex; gap: 2px; align-items: center; height: 46px; overflow-x: auto; }
+.b-nav a { padding: 8px 12px; border-radius: 6px; font-weight: 500; font-size: 14.5px; color: var(--text); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+.b-nav a:hover, .b-nav a.active { background: var(--surface); color: var(--accent); }
+.b-nav a.active { font-weight: 600; }
+.b-nav-sep { flex: 1; }
+
+/* Faixa de oferta */
+.b-faixa { background: #e8f4ec; color: #14532d; font-size: 14.5px; border-bottom: 1px solid #cfe7d7; }
+.b-faixa .wrap { padding: 10px 0; text-align: center; }
+.b-faixa i { color: #15803d; }
+.b-faixa a { text-decoration: underline; font-weight: 600; }
+
+/* Os imóveis logo na abertura */
+.b-home { padding: 34px 0 60px; }
+.b-topo { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
+.b-topo h1 { margin: 0; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.02em; }
+.b-topo p { margin: 4px 0 0; color: var(--muted); }
+.b-ordem { display: flex; align-items: center; gap: 8px; }
+.b-ordem label { margin: 0; }
+.b-fins, .b-tipos { margin-bottom: 12px; }
+.b-tipos { margin-bottom: 24px; }
+.b-fins .chip { padding: 8px 16px; font-weight: 600; }
+.b-tipos .chip { padding: 5px 11px; font-size: 13.5px; background: #fff; color: var(--muted); border-radius: 6px; }
+.b-tipos .chip.on { color: #fff; }
+.chip span { color: var(--muted); font-size: 12.5px; margin-left: 2px; }
+.chip.on span { color: #cfe3f1; }
+.grid { gap: 16px; }
+.b-mais { text-align: center; margin-top: 30px; }
+
+/* Card compacto: o valor primeiro, depois o imóvel */
+.card-b { border-radius: 8px; }
+.card-b:hover { transform: translateY(-2px); }
+.card-b .photo { aspect-ratio: 4/3; }
+.card-b .body { padding: 12px 14px 14px; gap: 2px; }
+.b-preco b { font-size: 22px; font-weight: 800; color: var(--price); letter-spacing: -.02em; }
+.b-preco b small { font-size: 13px; color: var(--muted); font-weight: 500; }
+.b-preco > small { display: block; color: #0a7d3b; font-size: 12.5px; font-weight: 600; }
+.card-b h3 { font-size: 15.5px; font-weight: 700; margin-top: 6px; }
+.card-b .bairro { font-size: 13px; }
+.b-specs { display: flex; gap: 12px; color: var(--muted); font-size: 13px; margin: 8px 0 12px; }
+.b-specs span { display: inline-flex; align-items: center; gap: 4px; }
+.card-b .btn { margin-top: auto; }
+.tag { border-radius: 4px; font-size: 11px; background: #ffd43b; color: #3b2f00; }
+.tag.rent, .tag.dark { background: var(--primary); color: #fff; }
+
+/* Diferenciais numa faixa só */
+.b-vantagens { background: var(--primary); color: #d7e4ee; }
+.b-vantagens .wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 30px 0; }
+.b-vantagens div { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; }
+.b-vantagens i { grid-row: span 2; font-size: 30px; color: #7cc4ee; }
+.b-vantagens b { color: #fff; }
+.b-vantagens span { font-size: 13.5px; }
+
+.section { padding: 60px 0; }
+.section-head .kicker { color: var(--accent); }
+.cta { border-radius: 10px; background: var(--primary); }
+.stock .grid { grid-template-columns: repeat(3, 1fr); }
+.card-v .price b, .summary .big-price { color: var(--price); }
+.search .tabs button.on { background: var(--accent); }
+input[type=range] { accent-color: var(--accent); }
+
+@media (max-width: 1024px) {
+    .b-vantagens .wrap { grid-template-columns: repeat(2, 1fr); }
+    .stock .grid { grid-template-columns: repeat(2, 1fr); }
+    .b-busca { display: none; }
+}
+@media (max-width: 767px) {
+    .b-nav { display: none; }
+    .b-nav.open { display: block; }
+    .b-nav .wrap { flex-direction: column; align-items: stretch; height: auto; padding: 8px 0; }
+    .b-nav-sep { display: none; }
+    .menu-toggle { display: block; }
+    .b-vantagens .wrap, .stock .grid, .grid.grid-4 { grid-template-columns: 1fr; }
+    .b-preco b { font-size: 20px; }
+}

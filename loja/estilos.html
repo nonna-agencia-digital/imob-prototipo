@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escolha o estilo do seu site · Protótipo de site de imobiliária</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../painel/assets/css/icons.css">
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; color: #15171c; background: #f4f5f7; }
+    .wrap { width: min(1200px, calc(100% - 40px)); margin: 0 auto; }
+    header { background: #111318; color: #fff; padding: 56px 0 120px; }
+    header small { text-transform: uppercase; letter-spacing: .18em; font-size: 12px; color: #9aa0ab; }
+    header h1 { font-size: clamp(32px, 4.4vw, 52px); margin: 12px 0 14px; letter-spacing: -.02em; }
+    header p { color: #c4c8d0; font-size: 18px; max-width: 720px; margin: 0; line-height: 1.55; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; margin-top: -80px; padding-bottom: 60px; }
+    .card { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 50px rgba(17,19,24,.10); display: flex; flex-direction: column; }
+    .shot { display: block; aspect-ratio: 14/10; overflow: hidden; background: #e5e7eb; border-bottom: 1px solid #eceef1; }
+    .shot img { width: 100%; display: block; transition: transform .5s; }
+    .card:hover .shot img { transform: scale(1.03); }
+    .body { padding: 24px 26px 26px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+    .tag { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #5d6470; }
+    .tag i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    .body h2 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
+    .body p { margin: 0; color: #4b515c; line-height: 1.55; }
+    .body ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; color: #4b515c; font-size: 14.5px; }
+    .body li::before { content: '✓'; color: #16a34a; font-weight: 700; margin-right: 8px; }
+    .acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 10px; font-weight: 600; font-size: 14.5px; text-decoration: none; border: 1px solid #d6d9de; color: #15171c; }
+    .btn.on { background: #15171c; color: #fff; border-color: #15171c; }
+    .nota { background: #fff; border-radius: 18px; padding: 28px; margin-bottom: 60px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .nota h3 { margin: 0 0 6px; font-size: 17px; }
+    .nota p { margin: 0; color: #4b515c; line-height: 1.55; font-size: 15px; }
+    footer { text-align: center; color: #8a909b; font-size: 13px; padding: 0 0 40px; }
+    footer a { color: inherit; }
+    @media (max-width: 860px) { .grid, .nota { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+    <small>Protótipo para imobiliárias · VitrineMob Imóveis</small>
+    <h1>Escolha o estilo do seu site</h1>
+    <p>A mesma imobiliária, os mesmos imóveis e o mesmo painel em quatro layouts. Você escolhe o estilo, a gente aplica o seu logo, as suas cores e os seus dados. Clique em um estilo para navegar no site completo.</p>
+</div></header>
+
+<main class="wrap">
+    <div class="grid" id="estilos"></div>
+    <section class="nota">
+        <div><h3>O que muda entre os estilos</h3><p>A página inicial, o cabeçalho, os cards dos carros, as letras e o clima visual.</p></div>
+        <div><h3>O que é igual em todos</h3><p>A busca com filtros, a página do imóvel, o comparador, o agendamento de visita, o WhatsApp e o painel com os leads.</p></div>
+        <div><h3>Dá para trocar depois</h3><p>O estilo é uma escolha no painel. Trocar não apaga imóveis, leads nem textos.</p></div>
+    </section>
+</main>
+<footer>Dados e imobiliária fictícios · fotos de licença livre, <a href="creditos.html">ver créditos</a></footer>
+
+<script>
+const ESTILOS = [
+    { id: 'classico', nome: 'Clássico', cor: '#c4862f', resumo: 'Foto grande com a busca por finalidade, tipos de imóvel e destaques. Serve à maioria das imobiliárias.',
+      pontos: ['Busca Comprar e Alugar logo na abertura', 'Tipos de imóvel com ícones', 'Visual claro e direto'] },
+    { id: 'alto', nome: 'Alto padrão', cor: '#9a7b4f', resumo: 'Claro, elegante e com fotos amplas. Para imóveis de alto valor, condomínios e lançamentos.',
+      pontos: ['Letras serifadas e tons de bronze', 'Coleção com fotos grandes', 'Bairros e depoimento em destaque'] },
+    { id: 'busca', nome: 'Busca primeiro', cor: '#0a78b8', resumo: 'A busca no topo e os imóveis logo na abertura, com valor do m². Para carteiras grandes de venda e aluguel.',
+      pontos: ['Busca no cabeçalho em todas as páginas', 'Imóveis na abertura, por finalidade e tipo', 'Valor do m² e condomínio em cada card'] },
+    { id: 'moderno', nome: 'Moderno', cor: '#ff6248', resumo: 'Leve, arredondado e colorido, com simulador de financiamento e carrossel. Para público jovem e aluguel.',
+      pontos: ['Carrossel de destaques', 'Simulador de financiamento na abertura', 'Bloco para o proprietário avaliar o imóvel'] },
+];
+const salvo = localStorage.getItem('imob-estilo') || 'classico';
+document.getElementById('estilos').innerHTML = ESTILOS.map((e) => `
+    <article class="card">
+        <a class="shot" href="index.html?estilo=${e.id}"><img src="estilos/${e.id}.png" alt="Página inicial no estilo ${e.nome}" loading="lazy"></a>
+        <div class="body">
+            <span class="tag"><i style="background:${e.cor}"></i>${e.id === salvo ? 'Estilo que você está vendo' : 'Estilo'}</span>
+            <h2>${e.nome}</h2>
+            <p>${e.resumo}</p>
+            <ul>${e.pontos.map((p) => `<li>${p}</li>`).join('')}</ul>
+            <div class="acoes">
+                <a class="btn on" href="index.html?estilo=${e.id}">Ver o site <i class="ri-arrow-right-line"></i></a>
+                <a class="btn" href="imoveis.html?estilo=${e.id}">Imóveis</a>
+                <a class="btn" href="imovel.html?id=1&estilo=${e.id}">Página do imóvel</a>
+            </div>
+        </div>
+    </article>`).join('');
+</script>
+</body>
+</html>

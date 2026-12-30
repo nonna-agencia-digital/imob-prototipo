@@ -29,7 +29,7 @@ button, input, select, textarea { font: inherit; }
 .proto-bar { background: #111; color: #cfd4dc; font-size: 13px; }
 .proto-bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; flex-wrap: wrap; }
 .proto-bar b { color: #fff; font-weight: 600; }
-.proto-bar nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.proto-bar nav { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
 .proto-bar a, .proto-bar button { background: rgba(255,255,255,.1); color: #fff; border: 0; border-radius: 99px; padding: 3px 12px; cursor: pointer; font-size: 12.5px; }
 .proto-bar a:hover, .proto-bar button:hover { background: rgba(255,255,255,.2); }
 
@@ -252,6 +252,17 @@ button, input, select, textarea { font: inherit; }
 .toast { max-width: min(560px, calc(100vw - 32px)); line-height: 1.45; }
 .toast.show { pointer-events: auto; }
 .toast a { color: #fff; font-weight: 700; text-decoration: underline; margin-left: 6px; white-space: nowrap; }
+
+/* Seletor de estilo do protótipo e grades extras dos estilos */
+.proto-estilos { align-items: center; }
+.proto-estilos > span { color: #9aa3b0; margin-right: 2px; }
+.proto-bar .proto-estilos a.on { background: #fff; color: #111; font-weight: 600; }
+.proto-bar .proto-estilos a.ver { background: none; text-decoration: underline; text-underline-offset: 3px; }
+.btn-on-dark { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+.grid.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.grid-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1024px) { .grid.grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 767px) { .grid.grid-2, .grid.grid-4 { grid-template-columns: 1fr; } }
 
 /* Imobiliária: abas de finalidade na busca e selo de aluguel */
 .search .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
